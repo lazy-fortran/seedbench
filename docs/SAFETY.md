@@ -1,6 +1,6 @@
 # Safety of languages and compilers
 
-F1 is the first compiler of [FortOS](https://github.com/lazy-fortran/fortos). It translates Core, a subset of Fortran.
+F1 is the first compiler of [FortOS](https://github.com/lazy-fortran/fortos). It translates a subset of Fortran without pointers.
 
 An error is noticed if the compiler rejects the program or if the program stops. It is not noticed if the program goes on with wrong
 values or changed memory.

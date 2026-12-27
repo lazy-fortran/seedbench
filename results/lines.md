@@ -9,7 +9,7 @@
 | F0 | assembly for A2 | 2238 | 2106 | 5611 |
 | F1 | Fortran for F0 | 3812 | 3522 | 25999 |
 | runtime | assembly for A2 | 428 | 399 | 1124 |
-| ffc, C part | Fortran (Core) | 6959 | 6416 | 52112 |
+| ffc, C part | Fortran (F1) | 6959 | 6416 | 52112 |
 | **all** | | 14168 | 13050 | 87526 |
 
 **live-bootstrap to C**
@@ -46,7 +46,7 @@
 
 | Step | Written in | Lines | with code | Tokens |
 |---|---|---:|---:|---:|
-| ffc, C part | Fortran (Core) | 6959 | 6416 | 52112 |
+| ffc, C part | Fortran (F1) | 6959 | 6416 | 52112 |
 | TinyCC 0.9.27, x86 part | C | 24399 | 20177 | 133581 |
 | chibicc | C | 8916 | 6778 | 53608 |
 | cproc, without its back end QBE | C | 8923 | 7980 | 59589 |

@@ -2,7 +2,7 @@
 
 Measured comparison of ways to a small, safe system that builds itself from a few bytes. [FortOS](https://github.com/lazy-fortran/fortos), an operating
 system, and [ffc](https://github.com/lazy-fortran/ffc), a compiler for Fortran and C, take the way through Fortran: 107 bytes of machine code → the
-assemblers A1 and A2 → F0, a small Fortran compiler in assembly → F1, a compiler for the Fortran subset Core, written in Fortran → ffc and the kernel. [fortseed](https://github.com/lazy-fortran/fortseed) and
+assemblers A1 and A2 → F0, a small Fortran compiler in assembly → F1, a compiler for a larger subset, written in Fortran → ffc and the kernel. [fortseed](https://github.com/lazy-fortran/fortseed) and
 its sister repositories do the same for C, Go, Rust, Python and Ada. seedbench compares these ways in length, speed and safety, also with established compilers, and publishes where each loses.
 
 ## Results
@@ -58,7 +58,7 @@ programs ran on the computer, so differences below 10 % mean little:
 | Question | Answer |
 |---|---|
 | Is a bootstrap through Fortran longer than one through C? | The compiler is, by 20 % in tokens with nearly equal features. The whole way to C is shorter than live-bootstrap, but through its design |
-| What does Core lose against Rust? | detection of variables without value, of data races and in tests of overflow, a fast optimiser, a large community |
+| What does the Fortran of F1 lose against Rust? | detection of variables without value, of data races and in tests of overflow, a fast optimiser, a large community |
 | What does it lose against SPARK? | proof instead of checks, and all of arithmetic |
 | What is better than in C? | index checks, no pointers, no use of freed memory |
 | Would a safe subset of C be simpler? | simpler to translate, as `c2` shows. But it has no arithmetic with pointers and needs a length for each, so existing C would have to be rewritten |

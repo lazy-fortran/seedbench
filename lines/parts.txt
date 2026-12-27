@@ -5,7 +5,7 @@ FortOS to C | A2 | assembly for A1 | fortran | fortos/chain/x86_64/a2.a1
 FortOS to C | F0 | assembly for A2 | fortran | fortos/chain/f0.a2
 FortOS to C | F1 | Fortran for F0 | fortran | fortos/chain/f1.f90
 FortOS to C | runtime | assembly for A2 | fortran | fortos/chain/runtime.a2
-FortOS to C | ffc, C part | Fortran (Core) | fortran | fortfront/src/buffers.f90 fortfront/src/names.f90 ffc/src/ir.f90 ffc/src/ir_text.f90 ffc/src/a2_output.f90 ffc/src/ir_writer.f90 ffc/src/data_image.f90 ffc/src/ir_to_a2.f90 ffc/src/c/*.f90
+FortOS to C | ffc, C part | Fortran (F1) | fortran | fortfront/src/buffers.f90 fortfront/src/names.f90 ffc/src/ir.f90 ffc/src/ir_text.f90 ffc/src/a2_output.f90 ffc/src/ir_writer.f90 ffc/src/data_image.f90 ffc/src/ir_to_a2.f90 ffc/src/c/*.f90
 live-bootstrap to C | hex0 to hex2, catm, ELF | bytes | hex | stage0/bootstrap-seeds/POSIX/AMD64/*.hex0 stage0/AMD64/hex1_AMD64.hex0 stage0/AMD64/hex2_AMD64.hex1 stage0/AMD64/catm_AMD64.hex2 stage0/AMD64/ELF-amd64.hex2
 live-bootstrap to C | M0 | bytes | hex | stage0/AMD64/M0_AMD64.hex2
 live-bootstrap to C | cc_amd64 | assembly for M0 | hex | stage0/AMD64/cc_amd64.M1 stage0/AMD64/libc-core.M1 stage0/AMD64/amd64_defs.M1
@@ -25,7 +25,7 @@ small compilers | ad2 | Ada subset | ada | adaseed/ad2.adb
 small compilers | py2 | Python subset | hash | pyseed/py2.py
 small compilers | c4 | C subset | c | c4/c4.c
 small compilers | M2-Planet | C subset | c | stage0/M2-Planet/cc*.c stage0/M2-Planet/cc*.h
-C compilers without optimisation | ffc, C part | Fortran (Core) | fortran | fortfront/src/buffers.f90 fortfront/src/names.f90 ffc/src/ir.f90 ffc/src/ir_text.f90 ffc/src/a2_output.f90 ffc/src/ir_writer.f90 ffc/src/data_image.f90 ffc/src/ir_to_a2.f90 ffc/src/c/*.f90
+C compilers without optimisation | ffc, C part | Fortran (F1) | fortran | fortfront/src/buffers.f90 fortfront/src/names.f90 ffc/src/ir.f90 ffc/src/ir_text.f90 ffc/src/a2_output.f90 ffc/src/ir_writer.f90 ffc/src/data_image.f90 ffc/src/ir_to_a2.f90 ffc/src/c/*.f90
 C compilers without optimisation | TinyCC 0.9.27, x86 part | C | c | tcc-0.9.27/tcc.c tcc-0.9.27/tcc.h tcc-0.9.27/libtcc.c tcc-0.9.27/tccpp.c tcc-0.9.27/tccgen.c tcc-0.9.27/tccelf.c tcc-0.9.27/tccasm.c tcc-0.9.27/tcctools.c tcc-0.9.27/tcctok.h tcc-0.9.27/i386-*.c tcc-0.9.27/i386-*.h
 C compilers without optimisation | chibicc | C | c | chibicc/*.c chibicc/*.h
 C compilers without optimisation | cproc, without its back end QBE | C | c | cproc/*.c cproc/*.h
