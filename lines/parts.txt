@@ -1,0 +1,33 @@
+# CHAIN | STEP | written in | STYLE | files below build/get
+FortOS to C | seed | bytes | fortran | fortos/chain/x86_64/seed.hex
+FortOS to C | A1 | bytes | fortran | fortos/chain/x86_64/a1.hex
+FortOS to C | A2 | assembly for A1 | fortran | fortos/chain/x86_64/a2.a1
+FortOS to C | F0 | assembly for A2 | fortran | fortos/chain/f0.a2
+FortOS to C | F1 | Fortran for F0 | fortran | fortos/chain/f1.f90
+FortOS to C | runtime | assembly for A2 | fortran | fortos/chain/runtime.a2
+FortOS to C | ffc, C part | Fortran (Core) | fortran | fortfront/src/buffers.f90 fortfront/src/names.f90 ffc/src/ir.f90 ffc/src/ir_text.f90 ffc/src/a2_output.f90 ffc/src/ir_writer.f90 ffc/src/data_image.f90 ffc/src/ir_to_a2.f90 ffc/src/c/*.f90
+live-bootstrap to C | hex0 to hex2, catm, ELF | bytes | hex | stage0/bootstrap-seeds/POSIX/AMD64/*.hex0 stage0/AMD64/hex1_AMD64.hex0 stage0/AMD64/hex2_AMD64.hex1 stage0/AMD64/catm_AMD64.hex2 stage0/AMD64/ELF-amd64.hex2
+live-bootstrap to C | M0 | bytes | hex | stage0/AMD64/M0_AMD64.hex2
+live-bootstrap to C | cc_amd64 | assembly for M0 | hex | stage0/AMD64/cc_amd64.M1 stage0/AMD64/libc-core.M1 stage0/AMD64/amd64_defs.M1
+live-bootstrap to C | M2-Planet, M2-Mesoplanet | C subset | c | stage0/M2-Planet/cc*.c stage0/M2-Planet/cc*.h stage0/M2-Mesoplanet/cc*.c stage0/M2-Mesoplanet/cc*.h
+live-bootstrap to C | mescc-tools | C subset | c | stage0/mescc-tools/*.c stage0/mescc-tools/*.h stage0/mescc-tools/Kaem/*.c stage0/mescc-tools/Kaem/*.h
+live-bootstrap to C | Mes, interpreter | C subset | c | mes/src/*.c mes/include/mes/*.h
+live-bootstrap to C | Mes, modules and MesCC | Scheme | lisp | mes/module/mes/*.scm mes/module/mescc/*.scm mes/module/mescc/*/*.scm mes/module/mescc.scm
+live-bootstrap to C | Nyacc, parser of MesCC | Scheme | lisp | nyacc/module/nyacc/*.scm nyacc/module/nyacc/lang/*.scm nyacc/module/nyacc/lang/c99/*.scm
+live-bootstrap to C | TinyCC 0.9.26 | C | c | tcc-0.9.26/tcc.c tcc-0.9.26/tcc.h tcc-0.9.26/libtcc.c tcc-0.9.26/tccpp.c tcc-0.9.26/tccgen.c tcc-0.9.26/tccelf.c tcc-0.9.26/tccasm.c tcc-0.9.26/tcctok.h tcc-0.9.26/i386-*.c tcc-0.9.26/i386-*.h
+live-bootstrap to C | TinyCC 0.9.27 | C | c | tcc-0.9.27/tcc.c tcc-0.9.27/tcc.h tcc-0.9.27/libtcc.c tcc-0.9.27/tccpp.c tcc-0.9.27/tccgen.c tcc-0.9.27/tccelf.c tcc-0.9.27/tccasm.c tcc-0.9.27/tcctools.c tcc-0.9.27/tcctok.h tcc-0.9.27/i386-*.c tcc-0.9.27/i386-*.h
+small compilers | F1 | Fortran subset | fortran | fortos/chain/f1.f90
+small compilers | fort1 | Fortran subset | fortran | ../../fortran/fort1.f90
+small compilers | c1 | C subset | c | ../../c/c1.c
+small compilers | g1 | Go subset | c | ../../go/g1.go
+small compilers | r1 | Rust subset | c | ../../rust/r1.rs
+small compilers | ada1 | Ada subset | ada | ../../ada/ada1.adb
+small compilers | py1 | Python subset | hash | ../../python/py1.py
+small compilers | c4 | C subset | c | c4/c4.c
+small compilers | M2-Planet | C subset | c | stage0/M2-Planet/cc*.c stage0/M2-Planet/cc*.h
+C compilers without optimisation | ffc, C part | Fortran (Core) | fortran | fortfront/src/buffers.f90 fortfront/src/names.f90 ffc/src/ir.f90 ffc/src/ir_text.f90 ffc/src/a2_output.f90 ffc/src/ir_writer.f90 ffc/src/data_image.f90 ffc/src/ir_to_a2.f90 ffc/src/c/*.f90
+C compilers without optimisation | TinyCC 0.9.27, x86 part | C | c | tcc-0.9.27/tcc.c tcc-0.9.27/tcc.h tcc-0.9.27/libtcc.c tcc-0.9.27/tccpp.c tcc-0.9.27/tccgen.c tcc-0.9.27/tccelf.c tcc-0.9.27/tccasm.c tcc-0.9.27/tcctools.c tcc-0.9.27/tcctok.h tcc-0.9.27/i386-*.c tcc-0.9.27/i386-*.h
+C compilers without optimisation | chibicc | C | c | chibicc/*.c chibicc/*.h
+C compilers without optimisation | cproc, without its back end QBE | C | c | cproc/*.c cproc/*.h
+larger languages | mrustc, Rust to C | C++ | c | mrustc/src/*.cpp mrustc/src/*.hpp mrustc/src/*/*.cpp mrustc/src/*/*.hpp
+larger languages | Go 1.4, compiler, assembler, linker for x86-64 | C | c | go-1.4/src/cmd/gc/*.c go-1.4/src/cmd/gc/*.h go-1.4/src/cmd/gc/*.y go-1.4/src/cmd/6g/*.c go-1.4/src/cmd/6g/*.h go-1.4/src/cmd/6a/*.c go-1.4/src/cmd/6a/*.y go-1.4/src/cmd/6l/*.c go-1.4/src/cmd/6l/*.h go-1.4/src/cmd/ld/*.c go-1.4/src/cmd/ld/*.h go-1.4/src/liblink/*.c

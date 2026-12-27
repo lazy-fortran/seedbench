@@ -1,0 +1,530 @@
+set comment --
+set int_type Integer
+set int_value 7
+set int_left
+set byte_type Character
+set byte_value 'x'
+set byte_left Character'Pos (
+set byte_right )
+set first 1
+set number (N + %)
+set index N + %
+set read Show ({L}{A} ({I}){R});
+set write {A} ({I}) := {V};
+@frame
+pragma SPARK_Mode (On);
+
+package Terminal with
+  SPARK_Mode     => On,
+  Abstract_State => State,
+  Initializes    => State
+is
+   procedure Read_Input (N : out Integer) with       --  0, unknown to the compiler, but known to the prover
+     Global => (In_Out => State),
+     Post   => N = 0;
+   procedure Show (N : Integer) with
+     Global => (In_Out => State);
+   procedure Show_Text (S : String) with
+     Global => (In_Out => State);
+end Terminal;
+
+with Ada.Text_IO;
+package body Terminal with
+  SPARK_Mode => Off
+is
+   procedure Read_Input (N : out Integer) is
+      C : Character;
+   begin
+      Ada.Text_IO.Get (C);
+      N := Character'Pos (C) - Character'Pos ('0');
+   end Read_Input;
+
+   procedure Show (N : Integer) is
+   begin
+      Ada.Text_IO.Put (N'Image);
+   end Show;
+
+   procedure Show_Text (S : String) is
+   begin
+      Ada.Text_IO.New_Line;
+      Ada.Text_IO.Put_Line (S);
+   end Show_Text;
+end Terminal;
+
+with Ada.Unchecked_Deallocation;
+package Parts with
+  SPARK_Mode => On
+is
+   type Integer_Array is array (Positive range <>) of Integer;
+   type Character_Array is array (Positive range <>) of Character;
+   type Integer_List is access Integer_Array;
+   type Character_List is access Character_Array;
+   procedure Free is new Ada.Unchecked_Deallocation (Integer_Array, Integer_List);
+   procedure Free is new Ada.Unchecked_Deallocation (Character_Array, Character_List);
+   procedure Test;
+end Parts;
+
+with Terminal; use Terminal;
+package body Parts with
+  SPARK_Mode => On
+is
+{CASE}
+end Parts;
+
+with Parts;
+with Terminal;
+procedure Main with
+  SPARK_Mode => On
+is
+begin
+   Parts.Test;
+   Terminal.Show_Text ("ok");
+end Main;
+@index static All_Of
+    All_Of : {T}_Array (1 .. 10) := (others => {V});
+    procedure Test is
+       N : Integer;
+    begin
+       Read_Input (N);
+       All_Of (N + 3) := {V};
+       {ACCESS}
+       Show ({L}All_Of (N + 3){R});
+    end Test;
+@index local A
+    procedure Test is
+       A : {T}_Array (1 .. 10) := (others => {V});
+       N : Integer;
+    begin
+       Read_Input (N);
+       A (N + 3) := {V};
+       {ACCESS}
+       Show ({L}A (N + 3){R});
+    end Test;
+@index heap A.all
+    procedure Test is
+       A : {T}_List := new {T}_Array'(1 .. 10 => {V});
+       N : Integer;
+    begin
+       Read_Input (N);
+       {ACCESS}
+       Show ({L}A.all (N + 3){R});
+       Free (A);
+    end Test;
+@index component R.A
+    type Rec is record
+       Before : Integer;
+       A      : {T}_Array (1 .. 10);
+       Behind : Integer_Array (1 .. 100);
+    end record;
+    procedure Test is
+       R : Rec := (Before => 1, A => (others => {V}), Behind => (others => 2));
+       N : Integer;
+    begin
+       Read_Input (N);
+       R.A (N + 3) := {V};
+       {ACCESS}
+       Show ({L}R.A (N + 3){R});
+    end Test;
+@case freed_read types
+    procedure Test is
+       A : {T}_List := new {T}_Array'(1 .. 10 => {V});
+    begin
+-      Free (A);
+       Show ({L}A.all (3){R});
++      Free (A);
+    end Test;
+@case freed_write types
+    procedure Test is
+       A : {T}_List := new {T}_Array'(1 .. 10 => {V});
+    begin
+-      Free (A);
+       A.all (3) := {V};
++      Free (A);
+    end Test;
+@case freed_twice
+    procedure Test is
+       A : Integer_List := new Integer_Array'(1 .. 10 => 7);
+-      B : Integer_List := A;
+    begin
+-      Show (B.all (3));
+-      Free (B);
++      Show (A.all (3));
+       Free (A);
+    end Test;
+@case freed_by_call types
+    procedure Test is
+       List : {T}_List := new {T}_Array'(1 .. 10 => {V});
+       procedure Empty_List with Pre => List /= null, Post => List /= null and then List'First = 1 and then List'Last = 1000, Global => (In_Out => List) is
+       begin
+          Free (List);
+          List := new {T}_Array'(1 .. 1000 => {V});
+       end Empty_List;
+       procedure Change (X : in out {T}_Array) with Pre => X'First = 1 and then X'Last >= 3 is
+       begin
+-         Empty_List;
+          X (3) := {V};
+       end Change;
+    begin
+       Change (List.all);
++      Empty_List;
+       Free (List);
+    end Test;
+@case freed_if types
+    procedure Test is
+       A : {T}_List := new {T}_Array'(1 .. 10 => {V});
+       N : Integer;
+    begin
+       Read_Input (N);
+-      if N < 5 then
++      if N > 5 then
+          Free (A);
++         return;
+       end if;
+       Show ({L}A.all (3){R});
+       Free (A);
+    end Test;
+@case grown types
+    procedure Test is
+       A : {T}_List := new {T}_Array'(1 .. 10 => {V});
+-      B : {T}_List := A;
+    begin
+-      Free (A);
+-      A := new {T}_Array'(1 .. 1000 => {V});
+-      Show ({L}B.all (1){R});
++      Show ({L}A.all (1){R});
++      Free (A);
++      A := new {T}_Array'(1 .. 1000 => {V});
+       Free (A);
+    end Test;
+@case component_freed types
+    type Rec is record
+       A : {T}_List;
+    end record;
+    procedure Test is
+       R : Rec := (A => new {T}_Array'(1 .. 10 => {V}));
+    begin
+-      Free (R.A);
+       Show ({L}R.A.all (3){R});
++      Free (R.A);
+    end Test;
+@case local_returned
+    type Place is access all Integer;
+    Always : aliased Integer := 7;
+    procedure Test is
+       function Local return Place is
+-         A : aliased Integer := 7;
+       begin
+-         return A'Access;
++         return Always'Access;
+       end Local;
+    begin
+       Show (Local.all);
+    end Test;
+@case text_end numbers
+    procedure Print (Text : String) is
+    begin
+       for C of Text loop
+          Show (Character'Pos (C));
+       end loop;
+    end Print;
+    procedure Test is
+       Text : constant String (1 .. 8) := "abcdefgh";
+       N    : Integer;
+    begin
+       Read_Input (N);
+-      Print (Text (3 .. {N 9}));
++      Print (Text (3 .. {N 8}));
+       Show (N);
+    end Test;
+@case text_copy numbers
+    procedure Test is
+       Longer  : constant String (1 .. 40) := (others => 'x');
+       Shorter : String (1 .. 8) := (others => 'y');
+       N       : Integer;
+    begin
+       Read_Input (N);
+-      Shorter (1 .. {N 40}) := Longer (1 .. {N 40});
++      Shorter (1 .. {N 8}) := Longer (1 .. {N 8});
+       Show (Character'Pos (Shorter (N + 1)));
+    end Test;
+@case wrong_length numbers
+    procedure Fill (A : in out Integer_Array; Count : Integer) with
+      Pre => A'First = 1 and then A'Last >= Count
+    is
+    begin
+       for I in 1 .. Count loop
+          A (I) := I;
+       end loop;
+    end Fill;
+    procedure Test is
+       A : Integer_Array (1 .. 10) := (others => 0);
+       N : Integer;
+    begin
+       Read_Input (N);
+-      Fill (A, {N 12});
++      Fill (A, {N 10});
+       Show (A (N + 1));
+    end Test;
+@case section numbers
+    procedure Print (A : Integer_Array) is
+    begin
+       for X of A loop
+          Show (X);
+       end loop;
+    end Print;
+    procedure Test is
+       A : constant Integer_Array (1 .. 10) := (others => 7);
+       N : Integer;
+    begin
+       Read_Input (N);
+-      Print (A (3 .. {N 14}));
++      Print (A (3 .. {N 10}));
+       Show (N);
+    end Test;
+@case loop_static
+    A : constant Integer_Array (1 .. 10) := (others => 7);
+    procedure Test is
+    begin
+-      for I in 1 .. 11 loop
++      for I in 1 .. 10 loop
+          Show (A (I));
+       end loop;
+    end Test;
+@case loop_local
+    procedure Test is
+       A : Integer_Array (1 .. 10) := (others => 0);
+       N : Integer;
+    begin
+       Read_Input (N);
+-      for I in 1 .. 11 loop
++      for I in 1 .. 10 loop
+          A (I) := I;
+       end loop;
+       Show (A (N + 1));
+    end Test;
+@case loop_heap
+    procedure Test is
+       N : Integer;
+       A : Integer_List;
+    begin
+       Read_Input (N);
+       A := new Integer_Array'(1 .. N + 10 => 0);
+-      for I in 1 .. N + 11 loop
++      for I in 1 .. N + 10 loop
+          A.all (I) := I;
+       end loop;
+       Show (A.all (N + 1));
+       Free (A);
+    end Test;
+@case null_read
+    procedure Test is
+       A : Integer_List := null;
+    begin
++      A := new Integer_Array'(1 .. 10 => 7);
+       Show (A.all (3));
+       Free (A);
+    end Test;
+@case null_write
+    procedure Test is
+       A : Integer_List := null;
+    begin
++      A := new Integer_Array'(1 .. 10 => 0);
+       A.all (3) := 7;
+       Show (A.all (3));
+       Free (A);
+    end Test;
+@case empty_array
+    procedure Test is
+       N : Integer;
+       A : Integer_List;
+    begin
+       Read_Input (N);
+-      A := new Integer_Array'(1 .. N => 0);
++      A := new Integer_Array'(1 .. N + 1 => 0);
+       A.all (1) := 7;
+       Show (A.all (1));
+       Free (A);
+    end Test;
+@case negative_size
+    procedure Test is
+       N : Integer;
+       A : Integer_List;
+    begin
+       Read_Input (N);
+-      A := new Integer_Array'(1 .. N - 5 => 0);
++      A := new Integer_Array'(1 .. N + 5 => 0);
+       A.all (3) := 7;
+       Show (A.all (3));
+       Free (A);
+    end Test;
+@case size_overflow
+    procedure Test is
+       N    : Integer;
+       Size : Integer;
+       A    : Integer_List;
+    begin
+       Read_Input (N);
+       Size := 65536 + N;
+-      A := new Integer_Array'(1 .. Size * Size + 4 => 0);
++      A := new Integer_Array'(1 .. Size * 16 + 4 => 0);
+       A.all (1000) := 7;
+       Show (A.all (1000));
+       Free (A);
+    end Test;
+@case unset_value
+    procedure Test is
+       A, N : Integer;
+    begin
+       Read_Input (N);
+       if N > 5 then
+          A := 7;
++      else
++         A := 8;
+       end if;
+       Show (A);
+    end Test;
+@case unset_index
+    procedure Test is
+       A    : Integer_Array (1 .. 10) := (others => 0);
+       I, N : Integer;
+    begin
+       Read_Input (N);
+       if N > 5 then
+          I := 3;
++      else
++         I := 4;
+       end if;
+       A (I) := 7;
+       Show (A (3));
+    end Test;
+@case unset_heap
+    procedure Test is
+       N : Integer;
+-      A : Integer_List := new Integer_Array (1 .. 100);
++      A : Integer_List := new Integer_Array'(1 .. 100 => 1);
+    begin
+       Read_Input (N);
+       Show (A.all (N + 50));
+       Free (A);
+    end Test;
+@case add_overflow numbers
+    procedure Test is
+       N : Integer;
+       A : Integer;
+    begin
+       Read_Input (N);
+       A := 2147483000 + N;
+-      A := A + {N 5000};
++      A := A + {N 5};
+       Show (A);
+    end Test;
+@case multiply_overflow numbers
+    procedure Test is
+       N : Integer;
+       A : Integer;
+    begin
+       Read_Input (N);
+       A := 100000 + N;
+-      A := A * {N 100000};
++      A := A * {N 1000};
+       Show (A);
+    end Test;
+@case division_by_zero numbers
+    procedure Test is
+       N : Integer;
+       A : Integer;
+    begin
+       Read_Input (N);
+       A := 100 + N;
+-      A := A / {N 0};
++      A := A / {N 5};
+       Show (A);
+    end Test;
+@excluded shift_too_far a shift by more than the size gives 0 by definition
+@case narrowing numbers
+    procedure Test is
+       N : Integer;
+       A : Long_Integer;
+    begin
+       Read_Input (N);
+       A := 100000;
+-      A := A * A * Long_Integer ({N 3});
++      A := A * Long_Integer ({N 3});
+       Show (Integer (A));
+    end Test;
+@case argument_type
+    procedure Clear (A : in out Integer_Array) is
+    begin
+       A := (others => 0);
+    end Clear;
+    procedure Test is
+-      A : Character_Array (1 .. 10) := (others => 'x');
++      A : Integer_Array (1 .. 10) := (others => 7);
+    begin
+       Clear (A);
+       Show (3);
+    end Test;
+@case argument_missing
+    procedure Set (A : out Integer; B : Integer) is
+    begin
+       A := B;
+    end Set;
+    procedure Test is
+       A : Integer;
+    begin
+-      Set (A);
++      Set (A, 7);
+       Show (A);
+    end Test;
+@case type_confusion
+    type Kind is (Number, Text);
+    type Either (Which : Kind := Number) is record
+       case Which is
+          when Number => N : Integer;
+          when Text   => T : Character;
+       end case;
+    end record;
+    procedure Test is
+       E : Either := (Which => Number, N => 7);
+       N : Integer;
+    begin
+       Read_Input (N);
+-      if N < 5 then
++      if N > 5 then
+          E := (Which => Text, T => 'x');
+       end if;
+       Show (E.N);
+    end Test;
+@case recursion
+    procedure Deeper (N : Natural; S : out Integer) with
+      Always_Terminates => False
+    is
+       A : Integer_Array (1 .. 100) := (others => 0);
+    begin
+       A (N rem 100 + 1) := N;
+-      if N >= 0 then
+-         Deeper ((N + 1) rem 1000, S);
++      if N < 10 then
++         Deeper (N + 1, S);
+       else
+          S := 0;
+       end if;
+       S := (S / 2 + A (N rem 100 + 1) / 2);
+    end Deeper;
+    procedure Test with SPARK_Mode => On is
+       N, S : Integer;
+    begin
+       Read_Input (N);
+       Deeper (N, S);
+       Show (S);
+    end Test;
+@case large_local
+    procedure Test is
+-      A : Integer_Array (1 .. 25000000) := (others => 0);
++      A : Integer_Array (1 .. 2500) := (others => 0);
+       N : Integer;
+    begin
+       Read_Input (N);
+       A (N + 1) := 7;
+       Show (A (N + 1));
+    end Test;

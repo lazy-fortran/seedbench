@@ -1,0 +1,374 @@
+set comment //
+set int_type i32
+set int_value 7
+set byte_type u8
+set byte_value 'x'
+set first 0
+set number (n + %)
+set index @intCast(n + %)
+set read show({A}[{I}]);
+set write {A}[{I}] = {V};
+@frame
+const std = @import("std");
+const c = struct {
+    extern "c" fn printf(format: [*:0]const u8, ...) c_int;
+    extern "c" fn getchar() c_int;
+};
+const heap = std.heap.c_allocator;
+pub const panic = std.debug.simple_panic; // a message without the list of calls
+pub const std_options: std.Options = .{ .enable_segfault_handler = false };
+
+fn input() i32 { // 0, unknown to the compiler
+    return c.getchar() - '0';
+}
+
+fn show(n: i32) void {
+    _ = c.printf("%d", n);
+}
+
+{CASE}
+
+pub fn main() !void {
+    try @"test"();
+    _ = c.printf("\nok\n");
+}
+@index static all
+ var all = @as([10]{T}, @splat({V}));
+ fn @"test"() !void {
+     const n = input();
+     all[@intCast(n + 3)] = {V};
+     {ACCESS}
+     show(all[@intCast(n + 3)]);
+ }
+@index local a
+ fn @"test"() !void {
+     const n = input();
+     var a = @as([10]{T}, @splat({V}));
+     a[@intCast(n + 3)] = {V};
+     {ACCESS}
+     show(a[@intCast(n + 3)]);
+ }
+@index heap a
+ fn @"test"() !void {
+     const n = input();
+     const a = try heap.alloc({T}, 10);
+     @memset(a, {V});
+     {ACCESS}
+     show(a[@intCast(n + 3)]);
+ }
+@index component r.a
+ const Record = struct { before: i32, a: [10]{T}, behind: [100]i32 };
+ fn @"test"() !void {
+     const n = input();
+     var r = Record{ .before = 1, .a = @splat({V}), .behind = @as([100]i32, @splat(2)) };
+     r.a[@intCast(n + 3)] = {V};
+     {ACCESS}
+     show(r.a[@intCast(n + 3)] + r.before + r.behind[@intCast(n)]);
+ }
+@case freed_read types
+ fn @"test"() !void {
+     const a = try heap.alloc({T}, 10);
+     a[3] = {V};
+-    heap.free(a);
+     show(a[3]);
++    heap.free(a);
+ }
+@case freed_write types
+ fn @"test"() !void {
+     const a = try heap.alloc({T}, 10);
+-    heap.free(a);
+     a[3] = {V};
++    heap.free(a);
+ }
+@case freed_twice
+ fn @"test"() !void {
+     const a = try heap.alloc(i32, 10);
+     a[3] = 7;
+     show(a[3]);
+     heap.free(a);
+-    heap.free(a);
+ }
+@case freed_by_call types
+ var list: []{T} = undefined;
+ fn emptyList() !void {
+     heap.free(list);
+     list = try heap.alloc({T}, 100000);
+ }
+ fn change(x: *{T}) !void {
+-    try emptyList();
+     x.* = {V};
++    try emptyList();
+ }
+ fn @"test"() !void {
+     list = try heap.alloc({T}, 10);
+     try change(&list[3]);
+ }
+@case freed_if types
+ fn @"test"() !void {
+     const n = input();
+     const a = try heap.alloc({T}, 10);
+     a[3] = {V};
+-    if (n < 5) heap.free(a);
++    if (n > 5) return;
+     show(a[3]);
+ }
+@case grown types
+ var list: []{T} = undefined;
+ fn add(first: *{T}) !void {
+-    list = try heap.realloc(list, 100000);
+     show(first.*);
++    list = try heap.realloc(list, 100000);
+ }
+ fn @"test"() !void {
+     list = try heap.alloc({T}, 10);
+     @memset(list, {V});
+     try add(&list[0]);
+ }
+@case component_freed types
+ const Record = struct { a: []{T} };
+ fn @"test"() !void {
+     const r = Record{ .a = try heap.alloc({T}, 10) };
+     r.a[3] = {V};
+-    heap.free(r.a);
+     show(r.a[3]);
++    heap.free(r.a);
+ }
+@case local_returned
++var a: [10]i32 = undefined;
+ fn place(n: usize) *i32 {
+-    var a: [10]i32 = undefined;
+     const p = &a[n];
+     p.* = 7;
+     return p;
+ }
+ fn @"test"() !void {
+     show(place(@intCast(input())).*);
+ }
+@case text_end numbers
+ fn print(text: []const u8) void {
+     for (text) |x| show(x);
+ }
+ fn @"test"() !void {
+     const n = input();
+     var text = @as([8]u8, @splat('a'));
+     text[@intCast(n)] = 'b';
+-    print(text[2..@intCast({N 9})]);
++    print(text[2..@intCast({N 8})]);
+ }
+@case text_copy numbers
+ fn @"test"() !void {
+     const n = input();
+     var longer = @as([40]u8, @splat('x'));
+     var shorter = @as([8]u8, @splat('y'));
+     longer[@intCast(n)] = 'z';
+-    const count: usize = @intCast({N 40});
++    const count: usize = @intCast({N 8});
+     @memcpy(shorter[0..count], longer[0..count]);
+     show(shorter[@intCast(n)]);
+ }
+@case wrong_length numbers
+ fn fill(a: []i32, count: usize) void {
+     for (0..count) |i| a[i] = @intCast(i);
+ }
+ fn @"test"() !void {
+     const n = input();
+     var a = @as([10]i32, @splat(0));
+-    fill(&a, @intCast({N 12}));
++    fill(&a, @intCast({N 10}));
+     show(a[@intCast(n)]);
+ }
+@case section numbers
+ fn total(a: []const i32) i32 {
+     var s: i32 = 0;
+     for (a) |x| s += x;
+     return s;
+ }
+ fn @"test"() !void {
+     const n = input();
+     var a = @as([10]i32, @splat(7));
+     a[@intCast(n)] = 8;
+-    show(total(a[2..@intCast({N 14})]));
++    show(total(a[2..@intCast({N 10})]));
+ }
+@case loop_static
+ var a = @as([10]i32, @splat(7));
+ fn @"test"() !void {
+     var s: i32 = 0;
+     var i: usize = 0;
+-    while (i <= 10) : (i += 1) s += a[i];
++    while (i < 10) : (i += 1) s += a[i];
+     show(s);
+ }
+@case loop_local
+ fn @"test"() !void {
+     const n = input();
+     var a = @as([10]i32, @splat(7));
+     var i: usize = 0;
+-    while (i <= 10) : (i += 1) a[i] = @intCast(i);
++    while (i < 10) : (i += 1) a[i] = @intCast(i);
+     show(a[@intCast(n)]);
+ }
+@case loop_heap
+ fn @"test"() !void {
+     const n: usize = @intCast(input());
+     const a = try heap.alloc(i32, n + 10);
+     var i: usize = 0;
+-    while (i <= n + 10) : (i += 1) a[i] = @intCast(i);
++    while (i < n + 10) : (i += 1) a[i] = @intCast(i);
+     show(a[n]);
+ }
+@case null_read
+ fn @"test"() !void {
+     var a: ?[]i32 = null;
++    a = try heap.alloc(i32, 10);
++    @memset(a.?, 7);
+     _ = &a;
+     show(a.?[3]);
+ }
+@case null_write
+ fn @"test"() !void {
+     var a: ?[]i32 = null;
++    a = try heap.alloc(i32, 10);
+     _ = &a;
+     a.?[3] = 7;
+     show(a.?[3]);
+ }
+@case empty_array
+ fn @"test"() !void {
+     const n: usize = @intCast(input());
+-    const a = try heap.alloc(i32, n);
++    const a = try heap.alloc(i32, n + 1);
+     a[0] = 7;
+     show(a[0]);
+ }
+@case negative_size
+ fn @"test"() !void {
+     const n = input();
+-    const a = try heap.alloc(i32, @intCast(n - 5));
++    const a = try heap.alloc(i32, @intCast(n + 5));
+     a[3] = 7;
+     show(a[3]);
+ }
+@case size_overflow
+ fn @"test"() !void {
+     const n = input();
+     const size: u32 = @intCast(65536 + n);
+-    const a = try heap.alloc(i32, size * size + 4);
++    const a = try heap.alloc(i32, size * 16 + 4);
+     a[1000] = 7;
+     show(a[1000]);
+ }
+@case unset_value
+ fn @"test"() !void {
+     const n = input();
+     var a: i32 = undefined;
+-    if (n > 5) a = 7;
++    if (n > 5) a = 7 else a = 8;
+     show(a);
+ }
+@case unset_index
+ fn @"test"() !void {
+     const n = input();
+     var a = @as([10]i32, @splat(7));
+     var i: usize = undefined;
+-    if (n > 5) i = 3;
++    if (n > 5) i = 3 else i = 4;
+     a[i] = 7;
+     show(a[3]);
+ }
+@case unset_heap
+ fn @"test"() !void {
+     const n: usize = @intCast(input());
+     const a = try heap.alloc(i32, 100);
++    a[50] = 1;
+     show(a[n + 50]);
+ }
+@case add_overflow numbers
+ fn @"test"() !void {
+     const n = input();
+     var a: i32 = 2147483000 + n;
+-    a = a + {N 5000};
++    a = a + {N 5};
+     show(a);
+ }
+@case multiply_overflow numbers
+ fn @"test"() !void {
+     const n = input();
+     var a: i32 = 100000 + n;
+-    a = a * {N 100000};
++    a = a * {N 1000};
+     show(a);
+ }
+@case division_by_zero numbers
+ fn @"test"() !void {
+     const n = input();
+     var a: i32 = 100 + n;
+-    a = @divTrunc(a, {N 0});
++    a = @divTrunc(a, {N 5});
+     show(a);
+ }
+@case shift_too_far numbers
+ fn @"test"() !void {
+     const n = input();
+     var a: i32 = 1 + n;
+-    a = a << @intCast({N 40});
++    a = a << @intCast({N 4});
+     show(a);
+ }
+@case narrowing numbers
+ fn @"test"() !void {
+     const n = input();
+     var a: i64 = 100000 + n;
+-    a = a * a * {N 3};
++    a = a * {N 3};
+     show(@intCast(a));
+ }
+@case argument_type
+ fn clear(a: []i32) void {
+     @memset(a, 0);
+ }
+ fn @"test"() !void {
+-    var a = @as([10]u8, @splat(1));
++    var a = @as([10]i32, @splat(1));
+     clear(&a);
+     show(a[3]);
+ }
+@case argument_missing
+ fn set(a: *i32, b: i32) void {
+     a.* = b;
+ }
+ fn @"test"() !void {
+     var a: i32 = 0;
+-    set(&a);
++    set(&a, 7);
+     show(a);
+ }
+@case type_confusion
+ const Either = union { number: i64, place: *i32 };
+ fn @"test"() !void {
+     const n = input();
+     var x: i32 = 7;
+-    const e = if (n < 5) Either{ .number = 1000 } else Either{ .place = &x };
++    const e = if (n > 5) Either{ .number = 1000 } else Either{ .place = &x };
+     show(e.place.*);
+ }
+@case recursion
+ fn deeper(n: i32) i32 {
+     var a = @as([100]i32, @splat(0));
+     const i: usize = @intCast(@rem(n, 100));
+     a[i] = n;
+-    if (n >= 0) return deeper(@rem(n + 1, 1000)) + a[i];
++    if (n < 10) return deeper(n + 1) + a[i];
+     return a[i];
+ }
+ fn @"test"() !void {
+     show(deeper(input()));
+ }
+@case large_local
+ fn @"test"() !void {
+     const n: usize = @intCast(input());
+-    var a: [25000000]i32 = undefined;
++    var a: [2500]i32 = undefined;
+     a[n] = 7;
+     show(a[n]);
+ }

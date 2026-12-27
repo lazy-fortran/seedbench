@@ -1,0 +1,341 @@
+set comment //
+set int_type i32
+set int_value 7
+set byte_type u8
+set byte_value b'x'
+set first 0
+set number (n + %)
+set index (n + %) as usize
+set read show({A}[{I}] as i32);
+set write {A}[{I}] = {V};
+@frame
+use std::io::Read;
+
+fn input() -> i32 {                    // 0, unknown to the compiler
+    let mut byte = [0u8];
+    std::io::stdin().read_exact(&mut byte).unwrap();
+    (byte[0] - b'0') as i32
+}
+
+fn show(n: i32) {
+    print!("{n}");
+}
+
+{CASE}
+
+fn main() {
+    test();
+    println!("\nok");
+}
+@index static all
+ use std::cell::RefCell;
+ thread_local! { static ALL: RefCell<[{T}; 10]> = const { RefCell::new([{V}; 10]) }; }
+ fn test() {
+     let n = input();
+     ALL.with_borrow_mut(|all| {
+         {ACCESS}
+         show(all[(n + 3) as usize] as i32);
+     });
+ }
+@index local a
+ fn test() {
+     let n = input();
+     let mut a = [{V} as {T}; 10];
+     a[(n + 3) as usize] = {V};
+     {ACCESS}
+     show(a[(n + 3) as usize] as i32);
+ }
+@index heap a
+ fn test() {
+     let n = input();
+     let mut a: Vec<{T}> = vec![{V}; 10];
+     a[(n + 3) as usize] = {V};
+     {ACCESS}
+     show(a[(n + 3) as usize] as i32);
+ }
+@index component r.a
+ struct Record { before: i32, a: [{T}; 10], behind: [i32; 100] }
+ fn test() {
+     let n = input();
+     let mut r = Record { before: 1, a: [{V}; 10], behind: [2; 100] };
+     r.a[(n + 3) as usize] = {V};
+     {ACCESS}
+     show(r.a[(n + 3) as usize] as i32 + r.before + r.behind[n as usize]);
+ }
+@case freed_read types
+ fn test() {
+     let a: Vec<{T}> = vec![{V}; 10];
+-    drop(a);
+     show(a[3] as i32);
++    drop(a);
+ }
+@case freed_write types
+ fn test() {
+     let mut a: Vec<{T}> = vec![{V}; 10];
+-    drop(a);
+     a[3] = {V};
++    drop(a);
+ }
+@case freed_twice
+ fn test() {
+     let a = vec![7; 10];
+     show(a[3]);
+     drop(a);
+-    drop(a);
+ }
+@case freed_by_call types
+ fn change(list: &mut Vec<{T}>) {
+     let x = &mut list[3];
++    *x = {V};
+     *list = vec![{V}; 100000];
+-    *x = {V};
+ }
+ fn test() {
+     let mut list = vec![{V}; 10];
+     change(&mut list);
+     show(list[3] as i32);
+ }
+@case freed_if types
+ fn test() {
+     let n = input();
+     let a: Vec<{T}> = vec![{V}; 10];
+-    if n < 5 { drop(a); }
++    if n > 5 { drop(a); return; }
+     show(a[3] as i32);
+ }
+@case grown types
+ fn test() {
+     let mut list: Vec<{T}> = vec![{V}; 10];
+     let first = &list[0];
++    show(*first as i32);
+     list.resize(100000, {V});
+-    show(*first as i32);
+ }
+@case component_freed types
+ struct Record { a: Vec<{T}> }
+ fn test() {
+     let r = Record { a: vec![{V}; 10] };
+-    drop(r.a);
+     show(r.a[3] as i32);
++    drop(r.a);
+ }
+@case local_returned
+-fn place<'a>(n: usize) -> &'a i32 {
+-    let a = [7; 10];
+-    &a[n]
+-}
++fn place(n: usize) -> &'static i32 {
++    static A: [i32; 10] = [7; 10];
++    &A[n]
++}
+ fn test() {
+     show(*place(input() as usize));
+ }
+@case text_end numbers
+ fn print(text: &[u8]) {
+     for c in text { show(*c as i32); }
+ }
+ fn test() {
+     let n = input();
+     let text = *b"abcdefgh";
+-    print(&text[2..({N 9}) as usize]);
++    print(&text[2..({N 8}) as usize]);
+     show(n);
+ }
+@case text_copy numbers
+ fn test() {
+     let n = input();
+     let longer = [b'x'; 40];
+     let mut shorter = [0u8; 8];
+-    let count = ({N 40}) as usize;
++    let count = ({N 8}) as usize;
+     shorter[..count].copy_from_slice(&longer[..count]);
+     show(shorter[n as usize] as i32);
+ }
+@case wrong_length numbers
+ fn fill(a: &mut [i32], count: usize) {
+     for i in 0..count { a[i] = i as i32; }
+ }
+ fn test() {
+     let n = input();
+     let mut a = [0; 10];
+-    fill(&mut a, ({N 12}) as usize);
++    fill(&mut a, ({N 10}) as usize);
+     show(a[n as usize]);
+ }
+@case section numbers
+ fn total(a: &[i32]) -> i32 {
+     a.iter().sum()
+ }
+ fn test() {
+     let n = input();
+     let a = [7; 10];
+-    show(total(&a[2..({N 14}) as usize]) + n);
++    show(total(&a[2..({N 10}) as usize]) + n);
+ }
+@case loop_static
+ use std::cell::RefCell;
+ thread_local! { static A: RefCell<[i32; 10]> = const { RefCell::new([7; 10]) }; }
+ fn test() {
+     let mut s = 0;
+-    A.with_borrow(|a| for i in 0..=10 { s += a[i]; });
++    A.with_borrow(|a| for i in 0..10 { s += a[i]; });
+     show(s);
+ }
+@case loop_local
+ fn test() {
+     let n = input();
+     let mut a = [0; 10];
+-    for i in 0..=10 { a[i] = i as i32; }
++    for i in 0..10 { a[i] = i as i32; }
+     show(a[n as usize]);
+ }
+@case loop_heap
+ fn test() {
+     let n = input() as usize;
+     let mut a = vec![0; n + 10];
+-    for i in 0..=n + 10 { a[i] = i as i32; }
++    for i in 0..n + 10 { a[i] = i as i32; }
+     show(a[n]);
+ }
+@case null_read
+ fn test() {
+-    let a: Option<Vec<i32>> = None;
++    let a: Option<Vec<i32>> = Some(vec![7; 10]);
+     show(a.unwrap()[3]);
+ }
+@case null_write
+ fn test() {
+-    let a: Option<Vec<i32>> = None;
++    let a: Option<Vec<i32>> = Some(vec![7; 10]);
+     let mut b = a.unwrap();
+     b[3] = 7;
+     show(b[3]);
+ }
+@case empty_array
+ fn test() {
+     let n = input() as usize;
+-    let mut a = vec![0; n];
++    let mut a = vec![0; n + 1];
+     a[0] = 7;
+     show(a[0]);
+ }
+@case negative_size
+ fn test() {
+     let n = input();
+-    let mut a = vec![0; (n - 5) as usize];
++    let mut a = vec![0; (n + 5) as usize];
+     a[3] = 7;
+     show(a[3]);
+ }
+@case size_overflow
+ fn test() {
+     let n = input() as u32;
+     let size = 65536 + n;
+-    let mut a = vec![0; (size * size + 4) as usize];
++    let mut a = vec![0; (size * 16 + 4) as usize];
+     a[1000] = 7;
+     show(a[1000]);
+ }
+@case unset_value
+ fn test() {
+     let n = input();
+     let a: i32;
+-    if n > 5 { a = 7; }
++    if n > 5 { a = 7; } else { a = 8; }
+     show(a);
+ }
+@case unset_index
+ fn test() {
+     let n = input();
+     let mut a = [0; 10];
+     let i: usize;
+-    if n > 5 { i = 3; }
++    if n > 5 { i = 3; } else { i = 4; }
+     a[i] = 7;
+     show(a[3]);
+ }
+@excluded unset_heap a vector has a value in each element
+@case add_overflow numbers
+ fn test() {
+     let n = input();
+     let mut a = 2147483000 + n;
+-    a = a + {N 5000};
++    a = a + {N 5};
+     show(a);
+ }
+@case multiply_overflow numbers
+ fn test() {
+     let n = input();
+     let mut a = 100000 + n;
+-    a = a * {N 100000};
++    a = a * {N 1000};
+     show(a);
+ }
+@case division_by_zero numbers
+ fn test() {
+     let n = input();
+     let mut a = 100 + n;
+-    a = a / {N 0};
++    a = a / {N 5};
+     show(a);
+ }
+@case shift_too_far numbers
+ fn test() {
+     let n = input();
+     let mut a = 1 + n;
+-    a = a << {N 40};
++    a = a << {N 4};
+     show(a);
+ }
+@case narrowing numbers
+ fn test() {
+     let n = input();
+     let mut a = 100000 + n as i64;
+-    a = a * a * ({N 3}) as i64;
++    a = a * ({N 3}) as i64;
+     show(a as i32);
+ }
+@case argument_type
+ fn clear(a: &mut [i32]) {
+     a.fill(0);
+ }
+ fn test() {
+-    let mut a = [0u8; 10];
++    let mut a = [0i32; 10];
+     clear(&mut a);
+     show(a[3] as i32);
+ }
+@case argument_missing
+ fn set(a: &mut i32, b: i32) { *a = b; }
+ fn test() {
+     let mut a = 0;
+-    set(&mut a);
++    set(&mut a, 7);
+     show(a);
+ }
+@case type_confusion
+ enum Either { Number(i64), Place(Box<i32>) }
+ fn test() {
+     let n = input();
+-    let e = Either::Number(1000 + n as i64);
++    let e = if n > 5 { Either::Number(1000) } else { Either::Place(Box::new(7)) };
+     if let Either::Place(p) = e { show(*p); } else { panic!("no place"); }
+ }
+@case recursion
+ fn deeper(n: i32) -> i32 {
+     let mut a = [0; 100];
+     a[(n % 100) as usize] = n;
+-    if n >= 0 { return deeper((n + 1) % 1000) + a[(n % 100) as usize]; }
++    if n < 10 { return deeper(n + 1) + a[(n % 100) as usize]; }
+     a[(n % 100) as usize]
+ }
+ fn test() { show(deeper(input())); }
+@case large_local
+ fn test() {
+     let n = input() as usize;
+-    let mut a = [0; 25000000];
++    let mut a = [0; 2500];
+     a[n] = 7;
+     show(std::hint::black_box(&a)[n]);
+ }

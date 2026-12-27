@@ -1,0 +1,19 @@
+# Everything that fetch.sh downloads into build/get. Nothing of it belongs to this repository.
+# NAME git URL COMMIT LICENCE   or   NAME file URL SHA256 LICENCE
+fortos git https://github.com/lazy-fortran/fortos 3e5bd26b9e6fd802e0928a9fa33e59ee976233db MIT
+ffc git https://github.com/lazy-fortran/ffc 26386d5028b0a6dbc4fa8c9d489500d144f1de48 MIT
+fortfront git https://github.com/lazy-fortran/fortfront 533961c96d71f5301e85624e80051fa473360b90 MIT
+stage0 git https://github.com/oriansj/stage0-posix 643598041bf7639883874fe2cdc9d9693c9b03d5 GPL-3.0-or-later
+live-bootstrap git https://github.com/fosslinux/live-bootstrap 390b0f2633f1fbcf0da8120fae580df6ab81e178 MIT
+mes file https://mirrors.kernel.org/gnu/mes/mes-0.28.tar.gz 22d92e0b76d413dacd2eaa6db864093926f111389aa515a447555d4a2ff07842 GPL-3.0-or-later
+nyacc file https://github.com/Googulator/nyacc/releases/download/V1.00.2-lb1/nyacc-1.00.2-lb1.tar.gz 708c943f89c972910e9544ee077771acbd0a2c0fc6d33496fe158264ddb65327 GPL-3.0-or-later,LGPL-3.0-or-later
+tcc-0.9.26 file https://lilypond.org/janneke/tcc/tcc-0.9.26-1147-gee75a10c.tar.gz 6b8cbd0a5fed0636d4f0f763a603247bc1935e206e1cc5bda6a2818bab6e819f LGPL-2.1-or-later
+tcc-0.9.27 file https://download.savannah.gnu.org/releases/tinycc/tcc-0.9.27.tar.bz2 de23af78fca90ce32dff2dd45b3432b2334740bb9bb7b05bf60fdbfc396ceb9c LGPL-2.1-or-later
+chibicc git https://github.com/rui314/chibicc 90d1f7f199cc55b13c7fdb5839d1409806633fdb MIT
+cproc git https://git.sr.ht/~mcf/cproc d1c53ddf56571573a7025324c8dd5c6d547a4d1f ISC
+c4 git https://github.com/rswier/c4 2feb8c0a142b2e513be69442c24af82dbaf41a25 GPL-2.0
+mrustc git https://github.com/thepowersgang/mrustc a183c7b4726bbc1af1a853172ee52cf107b6af63 MIT
+go-1.4 file https://dl.google.com/go/go1.4-bootstrap-20171003.tar.gz f4ff5b5eb3a3cae1c993723f3eab519c5bae18866b5e5f96fe1102f0cb5c3e52 BSD-3-Clause
+gnat file https://github.com/alire-project/GNAT-FSF-builds/releases/download/gnat-16.1.0-1/gnat-x86_64-linux-16.1.0-1.tar.gz 9f74f58a827a2ad40dd84c72a413e75ea52888e0d8f7e252fba4d26762402703 GPL-3.0-with-GCC-exception
+gnatprove file https://github.com/alire-project/GNAT-FSF-builds/releases/download/gnatprove-16.2.0-1/gnatprove-x86_64-linux-16.2.0-1.tar.gz dd9f64eb8c42cbac6344564e9197c2d4b4a7180db5aecbe7313c8a68f2099597 GPL-3.0-or-later
+filc file https://github.com/pizlonator/fil-c/releases/download/v0.687/filc-0.687-linux-x86_64.tar.xz aab538401f78a47ab261ee79afed8c6b99e1d4848e263ae159a75b03c1288da1 Apache-2.0-with-LLVM-exception

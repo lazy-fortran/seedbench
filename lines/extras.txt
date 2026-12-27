@@ -1,0 +1,10 @@
+# Procedures of F1 for features that the other small compilers do not have
+memory with allocate, deallocate, move_alloc | allocatable_place allocate_statement deallocate_statement move_statement load_from follow
+rule against freed memory | note_free add_free add_pass add_parts freed_by find_arrays check_part check_frees
+modules and interfaces | module_unit use_statement access_statement check_public external_statement check_foreign interface_block
+arrays with constant initial values | image_byte align_image initial_value image_constant convert_constant write_image static_value
+sections of arrays and texts | section check_text_part text_address colon_in same_tokens matching
+numbers of 64 bits | new_wide wide_times_ten negate_wide expect_int64 check_numbers
+intrinsic functions | intrinsic_function one_argument two_arguments
+select case, also with texts and ranges | select_statement case_values case_value
+checks left out where a loop proves them | is_proven check_no_loop constant_bound whole_size

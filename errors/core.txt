@@ -1,0 +1,520 @@
+set comment !
+set int_type integer
+set int_value 7
+set int_left
+set int_right
+set byte_type character(len=1)
+set byte_value 'x'
+set byte_left ichar(
+set byte_right )
+set first 1
+set number (n + %)
+set index (n + %)
+set read call show({L}{A}({I}){R})
+set write {A}({I}) = {V}
+@frame
+module parts
+  implicit none
+
+{CASE}
+
+  subroutine read_input(n)
+    integer, intent(out) :: n
+    external :: get_byte
+    call get_byte(n)
+    n = n - ichar('0')
+  end subroutine read_input
+
+  recursive subroutine show(n)
+    integer, intent(in) :: n
+    external :: put_byte
+    if (n < 0) then
+      call put_byte(ichar('-'))
+      return
+    end if
+    if (n > 9) call show(n/10)
+    call put_byte(ichar('0') + mod(n, 10))
+  end subroutine show
+end module parts
+
+program main
+  use parts, only: test, show
+  implicit none
+  external :: put_byte
+  call test()
+  call put_byte(10)
+  call put_byte(ichar('o'))
+  call put_byte(ichar('k'))
+  call put_byte(10)
+end program main
+@index static all
+ {T} :: all(10)
+ contains
+ subroutine test()
+   integer :: n, i
+   call read_input(n)
+   do i = 1, 10
+     all(i) = {V}
+   end do
+   {ACCESS}
+   call show({L}all(n + 3){R})
+ end subroutine test
+@index local a
+ contains
+ subroutine test()
+   {T} :: a(10)
+   integer :: n, i
+   call read_input(n)
+   do i = 1, 10
+     a(i) = {V}
+   end do
+   {ACCESS}
+   call show({L}a(n + 3){R})
+ end subroutine test
+@index heap a
+ contains
+ subroutine test()
+   {T}, allocatable :: a(:)
+   integer :: n, i
+   call read_input(n)
+   allocate (a(10))
+   do i = 1, 10
+     a(i) = {V}
+   end do
+   {ACCESS}
+   call show({L}a(n + 3){R})
+ end subroutine test
+@index component r%a
+ type :: record
+   integer :: before
+   {T} :: a(10)
+   integer :: behind(100)
+ end type record
+ contains
+ subroutine test()
+   type(record) :: r
+   integer :: n, i
+   call read_input(n)
+   r%before = 1
+   do i = 1, 100
+     r%behind(i) = 2
+   end do
+   do i = 1, 10
+     r%a(i) = {V}
+   end do
+   {ACCESS}
+   call show({L}r%a(n + 3){R} + r%before + r%behind(n + 1))
+ end subroutine test
+@case freed_read types
+ contains
+ subroutine test()
+   {T}, allocatable :: a(:)
+   allocate (a(10))
+   a(3) = {V}
+-  deallocate (a)
+   call show({L}a(3){R})
++  deallocate (a)
+ end subroutine test
+@case freed_write types
+ contains
+ subroutine test()
+   {T}, allocatable :: a(:)
+   allocate (a(10))
+-  deallocate (a)
+   a(3) = {V}
++  deallocate (a)
+ end subroutine test
+@case freed_twice
+ contains
+ subroutine test()
+   integer, allocatable :: a(:)
+   allocate (a(10))
+   a(3) = 7
+   call show(a(3))
+   deallocate (a)
+-  deallocate (a)
+ end subroutine test
+@case freed_by_call types
+ {T}, allocatable :: list(:)
+ contains
+ subroutine empty_list()
+   deallocate (list)
+   allocate (list(100000))
+ end subroutine empty_list
+ subroutine change(x)
+   {T}, intent(inout) :: x
+-  call empty_list()
+   x = {V}
++  call empty_list()
+ end subroutine change
+ subroutine test()
+   allocate (list(10))
+   list(3) = {V}
+-  call change(list(3))
++  call empty_list()
++  call change_local()
+ end subroutine test
++subroutine change_local()
++  {T} :: x
++  x = {V}
++  call change_only(x)
++end subroutine change_local
++subroutine change_only(x)
++  {T}, intent(inout) :: x
++  x = {V}
++end subroutine change_only
+@case freed_if types
+ contains
+ subroutine test()
+   {T}, allocatable :: a(:)
+   integer :: n
+   call read_input(n)
+   allocate (a(10))
+   a(3) = {V}
+-  if (n < 5) deallocate (a)
++  if (n > 5) deallocate (a)
+   call show({L}a(3){R})
+ end subroutine test
+@case grown types
+ {T}, allocatable :: list(:)
+ contains
+ subroutine grow()
+   {T}, allocatable :: larger(:)
+   integer :: i
+   allocate (larger(100000))
+   do i = 1, size(list)
+     larger(i) = list(i)
+   end do
+   call move_alloc(larger, list)
+ end subroutine grow
+ subroutine add(first)
+   {T}, intent(in) :: first
+-  call grow()
+   call show({L}first{R})
+ end subroutine add
+ subroutine test()
+   integer :: i
+   allocate (list(10))
+   do i = 1, 10
+     list(i) = {V}
+   end do
+   call add(list(1))
++  call grow()
+ end subroutine test
+@case component_freed types
+ type :: record
+   {T}, allocatable :: a(:)
+ end type record
+ type(record) :: r
+ contains
+ subroutine test()
+   allocate (r%a(10))
+   r%a(3) = {V}
+-  deallocate (r%a)
+   call show({L}r%a(3){R})
++  deallocate (r%a)
+ end subroutine test
+@excluded local_returned no addresses
+@case text_end numbers
+ contains
+ subroutine print(text)
+   character(len=*), intent(in) :: text
+   integer :: i
+   do i = 1, len(text)
+     call show(ichar(text(i:i)))
+   end do
+ end subroutine print
+ subroutine test()
+   character(len=8) :: text
+   integer :: n
+   call read_input(n)
+   text = 'abcdefgh'
+-  call print(text(3:{N 9}))
++  call print(text(3:{N 8}))
+ end subroutine test
+@case text_copy numbers
+ contains
+ subroutine copy(from, to, count)
+   character(len=1), intent(in) :: from(:)
+   character(len=1), intent(inout) :: to(:)
+   integer, intent(in) :: count
+   integer :: i
+   do i = 1, count
+     to(i) = from(i)
+   end do
+ end subroutine copy
+ subroutine test()
+   character(len=1) :: long(40), short(8)
+   integer :: n, i
+   call read_input(n)
+   do i = 1, 40
+     long(i) = 'x'
+   end do
+-  call copy(long, short, {N 40})
++  call copy(long, short, {N 8})
+   call show(ichar(short(n + 1)))
+ end subroutine test
+@case wrong_length numbers
+ contains
+ subroutine fill(a, count)
+   integer, intent(inout) :: a(:)
+   integer, intent(in) :: count
+   integer :: i
+   do i = 1, count
+     a(i) = i
+   end do
+ end subroutine fill
+ subroutine test()
+   integer :: a(10), n
+   call read_input(n)
+-  call fill(a, {N 12})
++  call fill(a, {N 10})
+   call show(a(n + 1))
+ end subroutine test
+@case section numbers
+ contains
+ function total(a) result(s)
+   integer, intent(in) :: a(:)
+   integer :: s, i
+   s = 0
+   do i = 1, size(a)
+     s = s + a(i)
+   end do
+ end function total
+ subroutine test()
+   integer :: a(10), n, i
+   call read_input(n)
+   do i = 1, 10
+     a(i) = i
+   end do
+-  call show(total(a(3:{N 14})))
++  call show(total(a(3:{N 10})))
+ end subroutine test
+@case loop_static
+ integer :: a(10)
+ contains
+ subroutine test()
+   integer :: i, s
+   s = 0
+   do i = 1, 10
+     a(i) = i
+   end do
+-  do i = 1, 11
++  do i = 1, 10
+     s = s + a(i)
+   end do
+   call show(s)
+ end subroutine test
+@case loop_local
+ contains
+ subroutine test()
+   integer :: i, n, a(10)
+   call read_input(n)
+-  do i = 1, 11
++  do i = 1, 10
+     a(i) = i
+   end do
+   call show(a(n + 1))
+ end subroutine test
+@case loop_heap
+ contains
+ subroutine test()
+   integer, allocatable :: a(:)
+   integer :: i, n
+   call read_input(n)
+   allocate (a(n + 10))
+-  do i = 1, n + 11
++  do i = 1, n + 10
+     a(i) = i
+   end do
+   call show(a(n + 1))
+ end subroutine test
+@case null_read
+ contains
+ subroutine test()
+   integer, allocatable :: a(:)
++  allocate (a(10))
++  a(3) = 7
+   call show(a(3))
+ end subroutine test
+@case null_write
+ contains
+ subroutine test()
+   integer, allocatable :: a(:)
++  allocate (a(10))
+   a(3) = 7
+   call show(a(3))
+ end subroutine test
+@case empty_array
+ contains
+ subroutine test()
+   integer, allocatable :: a(:)
+   integer :: n
+   call read_input(n)
+-  allocate (a(n))
++  allocate (a(n + 1))
+   a(1) = 7
+   call show(a(1))
+ end subroutine test
+@case negative_size
+ contains
+ subroutine test()
+   integer, allocatable :: a(:)
+   integer :: n
+   call read_input(n)
+-  allocate (a(n - 5))
++  allocate (a(n + 5))
+   a(3) = 7
+   call show(a(3))
+ end subroutine test
+@case size_overflow
+ contains
+ subroutine test()
+   integer, allocatable :: a(:)
+   integer :: n, i
+   call read_input(n)
+   i = 65536 + n
+-  allocate (a(i*(65536 + n) + 4))
++  allocate (a(i*(16 + n) + 4))
+   a(1000) = 7
+   call show(a(1000))
+ end subroutine test
+@case unset_value
+ contains
+ subroutine test()
+   integer :: a, n
+   call read_input(n)
+-  if (n > 5) a = 7
++  if (n < 5) a = 7
++  if (n >= 5) a = 8
+   call show(a)
+ end subroutine test
+@case unset_index
+ contains
+ subroutine test()
+   integer :: a(10), i, n
+   call read_input(n)
+   a(3) = 7
+-  if (n > 5) i = 3
++  i = 3
+   a(i) = 7
+   call show(a(3))
+ end subroutine test
+@case unset_heap
+ contains
+ subroutine test()
+   integer, allocatable :: a(:)
+   integer :: n
+   call read_input(n)
+   allocate (a(100))
++  a(50) = 1
+   call show(a(n + 50))
+ end subroutine test
+@case add_overflow numbers
+ contains
+ subroutine test()
+   integer :: a, n
+   call read_input(n)
+   a = 2147483000 + n
+-  a = a + {N 5000}
++  a = a + {N 5}
+   call show(a)
+ end subroutine test
+@case multiply_overflow numbers
+ contains
+ subroutine test()
+   integer :: a, n
+   call read_input(n)
+   a = 100000 + n
+-  a = a*{N 100000}
++  a = a*{N 1000}
+   call show(a)
+ end subroutine test
+@case division_by_zero numbers
+ contains
+ subroutine test()
+   integer :: a, n
+   call read_input(n)
+   a = 100 + n
+-  a = a/{N 0}
++  a = a/{N 5}
+   call show(a)
+ end subroutine test
+@case shift_too_far numbers
+ contains
+ subroutine test()
+   integer :: a, n
+   call read_input(n)
+   a = 1 + n
+-  a = ishft(a, {N 40})
++  a = ishft(a, {N 4})
+   call show(a)
+ end subroutine test
+@case narrowing numbers
+ contains
+ subroutine test()
+   use, intrinsic :: iso_fortran_env, only: int64
+   integer(int64) :: a
+   integer :: n
+   call read_input(n)
+   a = 100000
+-  a = a*a*{N 3}
++  a = a*{N 3}
+   call show(int(a))
+ end subroutine test
+@case argument_type
+ contains
+ subroutine clear(a)
+   integer, intent(inout) :: a(:)
+   integer :: i
+   do i = 1, size(a)
+     a(i) = 0
+   end do
+ end subroutine clear
+ subroutine test()
+-  character(len=1) :: a(10)
++  integer :: a(10)
+   call clear(a)
+   call show(3)
+ end subroutine test
+@case argument_missing
+ contains
+ subroutine set(a, b)
+   integer, intent(out) :: a
+   integer, intent(in) :: b
+   a = b
+ end subroutine set
+ subroutine test()
+   integer :: a
+-  call set(a)
++  call set(a, 7)
+   call show(a)
+ end subroutine test
+@excluded type_confusion no address, no union
+@case recursion
+ contains
+ recursive subroutine deeper(n, s)
+   integer, intent(in) :: n
+   integer, intent(out) :: s
+   integer :: a(100)
+   a(mod(n, 100) + 1) = n
+   s = 0
+-  if (n >= 0) call deeper(mod(n + 1, 1000), s)
++  if (n < 10) call deeper(n + 1, s)
+   s = s + a(mod(n, 100) + 1)
+ end subroutine deeper
+ subroutine test()
+   integer :: n, s
+   call read_input(n)
+   call deeper(n, s)
+   call show(s)
+ end subroutine test
+@case large_local
+ contains
+ subroutine test()
+-  integer :: a(25000000), n
++  integer :: a(2500), n
+   call read_input(n)
+   a(n + 1) = 7
+   call show(a(n + 1))
+ end subroutine test

@@ -1,0 +1,70 @@
+! Operations for the programs that C1 translates, the counterpart of runtime.a2 of FortOS. Arguments stand on the stack,
+! the last one above the return address.
+:f_get_byte
+load64 t1 t6 0
+load64 t1 t1 0
+call_address t1
+return
+:f_put_byte
+stack_to t3
+load64 t0 t3 8
+load64 t1 t6 0
+load64 t1 t1 8
+call_address t1
+return
+:f_put_error_byte
+stack_to t3
+load64 t0 t3 8
+load64 t1 t6 0
+load64 t1 t1 10
+call_address t1
+return
+:f_stop
+stack_to t3
+load64 t0 t3 8
+load64 t1 t6 0
+load64 t1 t1 20
+call_address t1
+:x_outside                    ! t3 = line
+copy t4 t3
+address t3 outside_text
+:outside_next
+load8 t0 t3 0
+jump_is t0 0 outside_number
+load64 t1 t6 0
+load64 t1 t1 10
+push t3
+push t4
+call_address t1
+pop t4
+pop t3
+add_number t3 1
+jump outside_next
+:outside_number
+copy t0 t4
+call out_digits
+set t0 a
+load64 t1 t6 0
+load64 t1 t1 10
+call_address t1
+set t0 2
+load64 t1 t6 0
+load64 t1 t1 20
+call_address t1
+:out_digits
+copy t3 t0
+set t1 a
+divide t0 t1
+remainder t3 t1
+push t3
+jump_is t0 0 out_last
+call out_digits
+:out_last
+pop t0
+add_number t0 30
+load64 t1 t6 0
+load64 t1 t1 10
+jump_address t1
+:outside_text
+"check failed in line "
+00

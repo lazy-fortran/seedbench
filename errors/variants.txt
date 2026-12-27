@@ -1,0 +1,15 @@
+f1 core f90
+gfortran core f90
+gfortran-check core f90
+c1 c1 c
+c1-checked c1 c
+gcc c c
+gcc-hardened c c
+gcc-sanitize c c
+filc c c
+rust rust rs
+rust-debug rust rs
+go go go
+zig zig zig
+ada ada adb
+spark ada adb

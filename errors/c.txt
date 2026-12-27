@@ -1,0 +1,398 @@
+set comment //
+set int_type int
+set int_value 7
+set byte_type char
+set byte_value 'x'
+set first 0
+set number (n + %)
+set index (n + %)
+set read show({A}[{I}]);
+set write {A}[{I}] = {V};
+@frame
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int input(void) { return getchar() - '0'; }     // 0, unknown to the compiler
+static void show(int n) { printf("%d", n); }
+
+{CASE}
+
+int main(void)
+{
+  test();
+  printf("\nok\n");
+  return 0;
+}
+@index static all
+ {T} all[10];
+ void test(void)
+ {
+   int n = input();
+   for (int i = 0; i < 10; i++) all[i] = {V};
+   {ACCESS}
+   show(all[n + 3]);
+ }
+@index local a
+ void test(void)
+ {
+   {T} a[10];
+   int n = input();
+   for (int i = 0; i < 10; i++) a[i] = {V};
+   {ACCESS}
+   show(a[n + 3]);
+ }
+@index heap a
+ void test(void)
+ {
+   {T} *a = malloc(10 * sizeof(*a));
+   int n = input();
+   for (int i = 0; i < 10; i++) a[i] = {V};
+   {ACCESS}
+   show(a[n + 3]);
+   free(a);
+ }
+@index component r.a
+ struct record { int before; {T} a[10]; int behind[100]; };
+ void test(void)
+ {
+   struct record r;
+   int n = input();
+   r.before = 1;
+   for (int i = 0; i < 100; i++) r.behind[i] = 2;
+   for (int i = 0; i < 10; i++) r.a[i] = {V};
+   {ACCESS}
+   show(r.a[n + 3] + r.before + r.behind[n]);
+ }
+@case freed_read types
+ void test(void)
+ {
+   {T} *a = malloc(10 * sizeof(*a));
+   a[3] = {V};
+-  free(a);
+   show(a[3]);
++  free(a);
+ }
+@case freed_write types
+ void test(void)
+ {
+   {T} *a = malloc(10 * sizeof(*a));
+-  free(a);
+   a[3] = {V};
++  free(a);
+ }
+@case freed_twice
+ void test(void)
+ {
+   int *a = malloc(10 * sizeof(*a));
+   a[3] = 7;
+   show(a[3]);
+   free(a);
+-  free(a);
+ }
+@case freed_by_call types
+ {T} *list;
+ void empty_list(void)
+ {
+   free(list);
+   list = malloc(100000 * sizeof(*list));
+ }
+ void change({T} *x)
+ {
+-  empty_list();
+   *x = {V};
++  empty_list();
+ }
+ void test(void)
+ {
+   list = malloc(10 * sizeof(*list));
+   list[3] = {V};
+   change(&list[3]);
+ }
+@case freed_if types
+ void test(void)
+ {
+   {T} *a = malloc(10 * sizeof(*a));
+   int n = input();
+   a[3] = {V};
+-  if (n < 5) free(a);
++  if (n > 5) return;
+   show(a[3]);
+ }
+@case grown types
+ {T} *list;
+ void add({T} *first)
+ {
+-  list = realloc(list, 100000 * sizeof(*list));
+   show(*first);
++  list = realloc(list, 100000 * sizeof(*list));
+ }
+ void test(void)
+ {
+   list = malloc(10 * sizeof(*list));
+   for (int i = 0; i < 10; i++) list[i] = {V};
+   add(&list[0]);
+ }
+@case component_freed types
+ struct record { {T} *a; } r;
+ void test(void)
+ {
+   r.a = malloc(10 * sizeof(*r.a));
+   r.a[3] = {V};
+-  free(r.a);
+   show(r.a[3]);
++  free(r.a);
+ }
+@case local_returned
+ int *place(int n)
+ {
+-  int a[10];
++  static int a[10];
+   int *p = &a[n];
+   *p = 7;
+   return p;
+ }
+ void test(void)
+ {
+   int *p = place(input());
+   show(*p);
+ }
+@case text_end numbers
+ void print(const char *text, int first, int last)
+ {
+   for (int i = first; i <= last; i++) show(text[i]);
+ }
+ void test(void)
+ {
+   char text[8];
+   int n = input();
+   memcpy(text, "abcdefgh", 8);
+-  print(text, 2, {N 8});
++  print(text, 2, {N 7});
+   show(n);
+ }
+@case text_copy numbers
+ void test(void)
+ {
+   char longer[40], shorter[8];
+   int n = input();
+   memset(longer, 'x', 40);
+-  memcpy(shorter, longer, {N 40});
++  memcpy(shorter, longer, {N 8});
+   show(shorter[n]);
+ }
+@case wrong_length numbers
+ void fill(int *a, int count)
+ {
+   for (int i = 0; i < count; i++) a[i] = i;
+ }
+ void test(void)
+ {
+   int a[10], n = input();
+-  fill(a, {N 12});
++  fill(a, {N 10});
+   show(a[n]);
+ }
+@case section numbers
+ int total(const int *a, int count)
+ {
+   int s = 0;
+   for (int i = 0; i < count; i++) s += a[i];
+   return s;
+ }
+ void test(void)
+ {
+   int a[10], n = input();
+   for (int i = 0; i < 10; i++) a[i] = i;
+-  show(total(a + 2, {N 12}) + n);
++  show(total(a + 2, {N 8}) + n);
+ }
+@case loop_static
+ int a[10];
+ void test(void)
+ {
+   int s = 0;
+   for (int i = 0; i < 10; i++) a[i] = i;
+-  for (int i = 0; i <= 10; i++) s += a[i];
++  for (int i = 0; i < 10; i++) s += a[i];
+   show(s);
+ }
+@case loop_local
+ void test(void)
+ {
+   int a[10], n = input();
+-  for (int i = 0; i <= 10; i++) a[i] = i;
++  for (int i = 0; i < 10; i++) a[i] = i;
+   show(a[n]);
+ }
+@case loop_heap
+ void test(void)
+ {
+   int n = input();
+   int *a = malloc((n + 10) * sizeof(*a));
+-  for (int i = 0; i <= n + 10; i++) a[i] = i;
++  for (int i = 0; i < n + 10; i++) a[i] = i;
+   show(a[n]);
+   free(a);
+ }
+@case null_read
+ void test(void)
+ {
+   int *a = NULL;
++  a = calloc(10, sizeof(*a));
+   show(a[3]);
+ }
+@case null_write
+ void test(void)
+ {
+   int *a = NULL;
++  a = malloc(10 * sizeof(*a));
+   a[3] = 7;
+   show(a[3]);
+ }
+@case empty_array
+ void test(void)
+ {
+   int n = input();
+-  int *a = malloc(n * sizeof(*a));
++  int *a = malloc((n + 1) * sizeof(*a));
+   a[0] = 7;
+   show(a[0]);
+ }
+@case negative_size
+ void test(void)
+ {
+   int n = input();
+-  int *a = malloc((n - 5) * sizeof(*a));
++  int *a = malloc((n + 5) * sizeof(*a));
+   a[3] = 7;
+   show(a[3]);
+ }
+@case size_overflow
+ void test(void)
+ {
+   int n = input();
+   unsigned size = 65536 + n;
+-  int *a = malloc((size * size + 4) * sizeof(*a));
++  int *a = malloc((size * 16 + 4) * sizeof(*a));
+   a[1000] = 7;
+   show(a[1000]);
+ }
+@case unset_value
+ void test(void)
+ {
+   int a, n = input();
+-  if (n > 5) a = 7;
++  if (n > 5) a = 7; else a = 8;
+   show(a);
+ }
+@case unset_index
+ void test(void)
+ {
+   int a[10], i, n = input();
+   a[n + 3] = 7;
+-  if (n > 5) i = 3;
++  i = 3;
+   a[i] = 7;
+   show(a[3]);
+ }
+@case unset_heap
+ void test(void)
+ {
+   int n = input();
+   int *a = malloc(100 * sizeof(*a));
++  a[50] = 1;
+   show(a[n + 50]);
+ }
+@case add_overflow numbers
+ void test(void)
+ {
+   int n = input(), a = 2147483000 + n;
+-  a = a + {N 5000};
++  a = a + {N 5};
+   show(a);
+ }
+@case multiply_overflow numbers
+ void test(void)
+ {
+   int n = input(), a = 100000 + n;
+-  a = a * {N 100000};
++  a = a * {N 1000};
+   show(a);
+ }
+@case division_by_zero numbers
+ void test(void)
+ {
+   int n = input(), a = 100 + n;
+-  a = a / {N 0};
++  a = a / {N 5};
+   show(a);
+ }
+@case shift_too_far numbers
+ void test(void)
+ {
+   int n = input(), a = 1 + n;
+-  a = a << {N 40};
++  a = a << {N 4};
+   show(a);
+ }
+@case narrowing numbers
+ void test(void)
+ {
+   int n = input();
+   long a = 100000 + n;
+-  a = a * a * {N 3};
++  a = a * {N 3};
+   int b = a;
+   show(b);
+ }
+@case argument_type
+ void clear(int *a)
+ {
+   for (int i = 0; i < 10; i++) a[i] = 0;
+ }
+ void test(void)
+ {
+-  char a[10];
++  int a[10];
+   clear(a);
+   show(a[3]);
+ }
+@case argument_missing
+ void set(int *a, int b) { *a = b; }
+ void test(void)
+ {
+   int a;
+-  set(&a);
++  set(&a, 7);
+   show(a);
+ }
+@case type_confusion
+ union either { long number; int *place; };
+ void test(void)
+ {
+   int n = input();
+   union either e;
+   int x = 7;
+-  e.number = 1000 + n;
++  e.place = &x;
+   show(*e.place + n);
+ }
+@case recursion
+ int deeper(int n)
+ {
+   int a[100];
+   a[n % 100] = n;
+-  if (n >= 0) return deeper((n + 1) % 1000) + a[n % 100];
++  if (n < 10) return deeper(n + 1) + a[n % 100];
+   return a[n % 100];
+ }
+ void test(void) { show(deeper(input())); }
+@case large_local
+ void test(void)
+ {
+-  int a[25000000], n = input();
++  int a[2500], n = input();
+   a[n] = 7;
+   show(a[n]);
+ }
