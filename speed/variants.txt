@@ -4,8 +4,8 @@ gfortran-O2 core.f90
 gfortran-O2-bounds core.f90
 flang-O2 core.f90
 lfortran-fast core.f90
-c1 c.c
-c1-checked c.c
+c2 c.c
+c2-checked c.c
 tcc c.c
 gcc-O0 c.c
 gcc-O2 c.c

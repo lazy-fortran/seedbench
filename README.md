@@ -1,30 +1,30 @@
-# fortcompare
+# seedbench
 
 Measured comparison of ways to a small, safe system that builds itself from a few bytes. [FortOS](https://github.com/lazy-fortran/fortos), an operating
 system, and [ffc](https://github.com/lazy-fortran/ffc), a compiler for Fortran and C, take the way through Fortran: 107 bytes of machine code → the
-assemblers A1 and A2 → F0, a small Fortran compiler in assembly → F1, a compiler for the Fortran subset Core, written in Fortran → ffc and the kernel. This repository tests that choice against C, Go, Rust, Ada and Zig,
-and publishes where Fortran loses.
+assemblers A1 and A2 → F0, a small Fortran compiler in assembly → F1, a compiler for the Fortran subset Core, written in Fortran → ffc and the kernel. [fortseed](https://github.com/lazy-fortran/fortseed) and
+its sister repositories do the same for C, Go, Rust, Python and Ada. seedbench compares these ways in length, speed and safety, also with established compilers, and publishes where each loses.
 
 ## Results
 
-**`fort1` in Fortran has about 20 % more tokens than its counterparts in C and Go, as many as in Ada, and fewer than in Rust.** `fort1`, `c1`, `g1`, `r1`, `ada1` and `py1` are compilers of the same kind and by the same authors, each written in the
+**`fort1` in Fortran has about 20 % more tokens than its counterparts in C and Go, as many as in Ada, and fewer than in Rust.** `fort1`, `c2`, `g2`, `r2`, `ad2` and `py2` are compilers of the same kind and by the same authors, each written in the
 subset that it translates. They write the assembly language of A2, and each translates itself to the same bytes. One program per language shows a tendency and no law. A token is a
-name, a number, a text or a single other character, without comments. The last column is the same compiler built by gfortran, gcc, Go, rustc or GNAT, for `py1` it is CPython:
+name, a number, a text or a single other character, without comments. The last column is the same compiler built by gfortran, gcc, Go, rustc or GNAT, for `py2` it is CPython:
 
 | Compiler | Lines with code | Tokens | Bytes of its program | Million cycles for its own source | Cycles per token | Million cycles, built by the usual compiler |
 |---|---:|---:|---:|---:|---:|---:|
 | F1 | 3522 | 25999 | 149946 | 43 | 1671 | 26 |
 | fort1 | 1610 | 11443 | 59637 | 18 | 1616 | 10 |
-| c1 | 1290 | 9525 | 46727 | 13 | 1411 | 5 |
-| c1-checked | 1291 | 9528 | 57133 | 12 | 1288 | 4 |
-| g1 | 1818 | 9344 | 59047 | 16 | 1741 | 7 |
-| r1 | 1924 | 14728 | 74250 | 16 | 1102 | 9 |
-| ada1 | 1864 | 11136 | 66690 | 12 | 1091 | 7 |
-| py1 | 1283 | 8099 | 56350 | 24 | 3068 | 366 |
+| c2 | 1290 | 9525 | 46727 | 13 | 1411 | 5 |
+| c2-checked | 1291 | 9528 | 57133 | 12 | 1288 | 4 |
+| g2 | 1818 | 9344 | 59047 | 16 | 1741 | 7 |
+| r2 | 1924 | 14728 | 74250 | 16 | 1102 | 9 |
+| ad2 | 1864 | 11136 | 66690 | 12 | 1091 | 7 |
+| py2 | 1283 | 8099 | 56350 | 24 | 3068 | 366 |
 
 The languages demand different things, so the numbers count only together with the features:
 
-| | F1 | fort1 | c1 | g1 | r1 | ada1 | py1 |
+| | F1 | fort1 | c2 | g2 | r2 | ad2 | py2 |
 |---|---|---|---|---|---|---|---|
 | index and division checked | yes | yes | with `#pragma checked` | yes | yes | yes | yes |
 | overflow stops the program | no | no | no | no | no | yes | yes |
@@ -51,7 +51,7 @@ F1 is 2.3 times as long as `fort1`. The additional features explain 6,700 of the
 | **rest of F1** | 2585 | 19267 |
 
 The rest is not divided further: single values as changeable arguments, assignment of whole texts, several units, and the structure of F1, which first turns the
-whole source into a list of tokens. A shorter F1 is possible. In Go every index is checked by definition, for no more tokens than C without checks. `py1` is the shortest and strictest, but has no records.
+whole source into a list of tokens. A shorter F1 is possible. In Go every index is checked by definition, for no more tokens than C without checks. `py2` is the shortest and strictest, but has no records.
 If the aim were only the shortest safe chain, a subset of Go or Python would be the better choice.
 
 **The way to a C compiler is about seven times shorter than the established one**, counted in tokens of hand-written source:
@@ -67,7 +67,7 @@ Both ends translate GCC 4.0.4. This compares two projects and not Fortran with C
 do more than this step needs. It also runs on several processors, FortOS builds GCC only on x86-64.
 
 **Programs of F1 are 5.3 times slower than those of `gcc -O2`, 3.4 times slower than those of `gfortran -O2` and 1.9 times slower than those of TinyCC**, which does not optimise either. Checks
-of indexes cost nothing measurable in `c1`, 2 % in Clang, 5 % in Zig (with checks of overflow), 11 % in Go, 21 % in gfortran and 54 % in Ada (with overflow, mostly in the matrix product).
+of indexes cost nothing measurable in `c2`, 2 % in Clang, 5 % in Zig (with checks of overflow), 11 % in Go, 21 % in gfortran and 54 % in Ada (with overflow, mostly in the matrix product).
 [Speed of five programs](results/speed.md) on a Ryzen 9 5950X, options in [compile.sh](speed/compile.sh). `words` counts words with a hash table. The numbers are the smallest of 12 rounds, but other
 programs ran on the computer, so differences below 10 % mean little:
 
@@ -79,8 +79,8 @@ programs ran on the computer, so differences below 10 % mean little:
 | gfortran-O2-bounds | 278 | 445 | 2413 | 1280 | 2238 | 1.88 |
 | flang-O2 | 281 | 418 | 964 | 386 | 1635 | 1.14 |
 | lfortran-fast | 243 | 351 | 942 | 571 | 1340 | 1.11 |
-| c1 | 2056 | 1093 | 5502 | 3658 | 2721 | 5.06 |
-| c1-checked | 1942 | 1092 | 5590 | 3676 | 2817 | 5.06 |
+| c2 | 2056 | 1093 | 5502 | 3658 | 2721 | 5.06 |
+| c2-checked | 1942 | 1092 | 5590 | 3676 | 2817 | 5.06 |
 | tcc | 678 | 604 | 3020 | 1898 | 2595 | 2.78 |
 | gcc-O0 | 621 | 601 | 3064 | 1651 | 2529 | 2.64 |
 | gcc-O2 | 221 | 378 | 885 | 393 | 1270 | 1.00 |
@@ -103,8 +103,8 @@ programs ran on the computer, so differences below 10 % mean little:
 | f1 | 64 | 96 | 3 | 0 | 11 | 2 | 0 |
 | gfortran | 4 | 7 | 39 | 55 | 68 | 3 | 0 |
 | gfortran-check | 4 | 161 | 3 | 0 | 5 | 3 | 0 |
-| c1 | 3 | 0 | 48 | 0 | 72 | 53 | 0 |
-| c1-checked | 4 | 106 | 3 | 0 | 10 | 53 | 1 |
+| c2 | 3 | 0 | 48 | 0 | 72 | 53 | 0 |
+| c2-checked | 4 | 106 | 3 | 0 | 10 | 53 | 1 |
 | gcc | 2 | 7 | 34 | 34 | 98 | 1 | 0 |
 | gcc-hardened | 2 | 106 | 17 | 14 | 36 | 1 | 0 |
 | gcc-sanitize | 2 | 167 | 0 | 2 | 5 | 0 | 0 |
@@ -123,8 +123,8 @@ Errors that the program did not notice, with or without a warning, of all that c
 | f1 | 0 of 139 | 0 of 13 | 1 of 5 | 2 of 3 | 8 of 10 | 0 of 2 | 0 of 2 |
 | gfortran | 105 of 139 | 4 of 13 | 4 of 5 | 3 of 3 | 7 of 10 | 0 of 2 | 0 of 1 |
 | gfortran-check | 0 of 139 | 0 of 13 | 0 of 5 | 3 of 3 | 2 of 10 | 0 of 2 | 0 of 1 |
-| c1 | 61 of 106 | 1 of 1 | - | 2 of 2 | 8 of 10 | 0 of 2 | 0 of 2 |
-| c1-checked | 0 of 106 | 0 of 1 | - | 2 of 2 | 8 of 10 | 0 of 2 | 0 of 2 |
+| c2 | 61 of 106 | 1 of 1 | - | 2 of 2 | 8 of 10 | 0 of 2 | 0 of 2 |
+| c2-checked | 0 of 106 | 0 of 1 | - | 2 of 2 | 8 of 10 | 0 of 2 | 0 of 2 |
 | gcc | 103 of 139 | 14 of 14 | 3 of 5 | 3 of 3 | 8 of 10 | 0 of 3 | 1 of 1 |
 | gcc-hardened | 22 of 139 | 14 of 14 | 3 of 5 | 3 of 3 | 8 of 10 | 0 of 3 | 0 of 1 |
 | gcc-sanitize | 0 of 139 | 2 of 14 | 0 of 5 | 3 of 3 | 2 of 10 | 0 of 3 | 0 of 2 |
@@ -144,7 +144,7 @@ Errors that the program did not notice, with or without a warning, of all that c
 | What does Core lose against Rust? | detection of variables without value, of data races and in tests of overflow, a fast optimiser, a large community |
 | What does it lose against SPARK? | proof instead of checks, and all of arithmetic |
 | What is better than in C? | index checks, no pointers, no use of freed memory |
-| Would a safe subset of C be simpler? | simpler to translate, as `c1` shows. But it has no arithmetic with pointers and needs a length for each, so existing C would have to be rewritten |
+| Would a safe subset of C be simpler? | simpler to translate, as `c2` shows. But it has no arithmetic with pointers and needs a length for each, so existing C would have to be rewritten |
 | What speaks for Fortran? | one language for kernel, compiler and numerical programs, with an ISO standard and several independent compilers that check the source |
 | What speaks against it? | an argument is a reference, so a change of the variable elsewhere changes the argument. F1 is larger than it has to be, its programs run slower than those of TinyCC, few programmers know the language |
 
@@ -163,7 +163,7 @@ Fil-C are downloaded. All downloads go to `build/`, with address, hash and licen
 
 | Folder | Content |
 |---|---|
-| `fortran`, `c`, `go`, `rust`, `ada`, `python` | the small compilers `fort1`, `c1`, `g1`, `r1`, `ada1`, `py1`, each written in the subset that it translates |
+| `fortran` | the small compiler `fort1`, the base of a shorter F1. The others come from [cseed](https://github.com/lazy-fortran/cseed), [goseed](https://github.com/lazy-fortran/goseed), [rustseed](https://github.com/lazy-fortran/rustseed), [adaseed](https://github.com/lazy-fortran/adaseed) and [pyseed](https://github.com/lazy-fortran/pyseed) |
 | `speed` | five programs in six languages, building and measuring |
 | `errors` | templates of the planted errors |
 | `lines` | list of the counted sources |

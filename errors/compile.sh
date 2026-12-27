@@ -19,8 +19,8 @@ case $variant in
 f1) run "$CHAIN/f1" < "$source" > "$program.a2" && from_a2 "$FORTOS/chain/runtime.a2" ;;
 gfortran) fortran gfortran -O2 -Wall -J "$program.mod" ;;
 gfortran-check) fortran gfortran -O1 -Wall -g -fcheck=all -fsanitize=undefined,address -fno-sanitize-recover=all -J "$program.mod" ;;
-c1) "$BUILD/c1" < "$source" > "$program.a2" && from_a2 "$HERE/c/runtime.a2" ;;
-c1-checked) { echo '#pragma checked'; cat "$source"; } | "$BUILD/c1" > "$program.a2" && from_a2 "$HERE/c/runtime.a2" ;;
+c2) "$BUILD/c2" < "$source" > "$program.a2" && from_a2 "$FORTSEED/runtime.a2" ;;
+c2-checked) { echo '#pragma checked'; cat "$source"; } | "$BUILD/c2" > "$program.a2" && from_a2 "$FORTSEED/runtime.a2" ;;
 gcc) c gcc -O2 ;;
 gcc-hardened) c gcc -O2 -fhardened -fstrict-flex-arrays=3 -fsanitize=bounds -fsanitize-trap=bounds ;;
 gcc-sanitize) c gcc -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all ;;

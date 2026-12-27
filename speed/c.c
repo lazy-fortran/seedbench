@@ -1,4 +1,4 @@
-/* The five programs of core.f90 in the subset of C that C1 translates, with and without checks */
+/* The five programs of core.f90 in the subset of C that C2 translates, with and without checks */
 int get_byte();
 void put_byte(int byte);
 

@@ -7,7 +7,7 @@ values or changed memory.
 
 ## Planted errors
 
-`errors/run.sh` writes 176 programs with one error each in Fortran, C, the C subset of `c1`, Rust, Go, Zig and Ada, and the same programs without the error. The second
+`errors/run.sh` writes 176 programs with one error each in Fortran, C, the C subset of `c2`, Rust, Go, Zig and Ada, and the same programs without the error. The second
 set shows that a compiler rejects the error and not the program. 128 programs combine a wrong index with four kinds of storage (global,
 local, allocated, component), two types, reading and writing, four distances, and an index known to the compiler or not. 48 programs contain
 the other errors. [errors.md](../results/errors.md) holds the results.
@@ -17,11 +17,11 @@ The rules stood before the first run:
 - One program tests one error. Nothing in the source announces it.
 - `rejected` is an error message of the compiler, `stopped` a message or a deliberate trap of the program, `crashed` an end by the processor, such as a
   segmentation fault. All three count as noticed, a warning does not.
-- What a language cannot express has a column of its own. Go has a garbage collector and gives every variable a value, C1 has no
+- What a language cannot express has a column of its own. Go has a garbage collector and gives every variable a value, C2 has no
   allocated memory.
 - 100 MB of local variables count as an error only where the program fails.
 
-- `c1` with checks and SPARK reject one correct program each: a function that returns a pointer.
+- `c2` with checks and SPARK reject one correct program each: a function that returns a pointer.
 
 ## Meaning of the numbers
 
@@ -64,7 +64,7 @@ the machine code. Its safety comes from the proof and not from C.
 
 | Approach | Gives | Lacks |
 |---|---|---|
-| subset with lengths in the argument list (`c1` with `#pragma checked` here) | every index checked, no pointer arithmetic | memory from the heap would need a rule for freeing |
+| subset with lengths in the argument list (`c2` with `#pragma checked` here) | every index checked, no pointer arithmetic | memory from the heap would need a rule for freeing |
 | [`-fbounds-safety`](https://clang.llvm.org/docs/BoundsSafety/index.html) | checked pointers through annotations | lifetimes. Clang offers only a part of it so far |
 | [Fil-C](https://fil-c.org/) | all of C with checks and a garbage collector | speed, see [speed.md](../results/speed.md), and a small compiler |
 | sanitizers | almost all errors in a test | use in the finished program |

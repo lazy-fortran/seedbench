@@ -1,8 +1,8 @@
 f1 core f90
 gfortran core f90
 gfortran-check core f90
-c1 c1 c
-c1-checked c1 c
+c2 c2 c
+c2-checked c2 c
 gcc c c
 gcc-hardened c c
 gcc-sanitize c c

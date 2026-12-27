@@ -34,11 +34,11 @@
 |---|---|---:|---:|---:|
 | F1 | Fortran subset | 3812 | 3522 | 25999 |
 | fort1 | Fortran subset | 1846 | 1610 | 11443 |
-| c1 | C subset | 1401 | 1290 | 9525 |
-| g1 | Go subset | 1948 | 1818 | 9344 |
-| r1 | Rust subset | 2083 | 1924 | 14728 |
-| ada1 | Ada subset | 2008 | 1864 | 11136 |
-| py1 | Python subset | 1521 | 1283 | 8099 |
+| c2 | C subset | 1401 | 1290 | 9525 |
+| g2 | Go subset | 1948 | 1818 | 9344 |
+| r2 | Rust subset | 2083 | 1924 | 14728 |
+| ad2 | Ada subset | 2008 | 1864 | 11136 |
+| py2 | Python subset | 1521 | 1283 | 8099 |
 | c4 | C subset | 528 | 487 | 6802 |
 | M2-Planet | C subset | 8302 | 6688 | 39137 |
 

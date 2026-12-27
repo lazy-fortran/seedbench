@@ -1,6 +1,6 @@
 #!/bin/sh
 # fetch.sh [NAME...]: downloads what sources.txt lists into build/get, six at a time, checks the hashes, and builds the chain of
-# FortOS, c1 and the counter of lines with ordinary compilers. What is there already stays.
+# FortOS, c2 and the counter of lines with ordinary compilers. What is there already stays.
 . "$(dirname "$0")/settings.sh"
 set -eu
 if [ "${1:-}" = one ]; then            # fetch.sh one NAME: a single download
@@ -30,5 +30,5 @@ for name in ${*:-$(grep -v '^#' "$HERE/sources.txt" | cut -d' ' -f1)}; do echo "
 # The archive of Fil-C sets its paths with a script of its own, which needs patchelf
 if [ -d "$GET/filc" ] && [ ! -d "$GET/filc/pizfix/os-include" ]; then (cd "$GET/filc" && ./setup.sh > /dev/null 2>&1); fi
 [ -x "$CHAIN/f1" ] || make -s -C "$FORTOS" -j4 all > "$GET/fortos.log" 2>&1
-gcc -O2 -w -o "$BUILD/c1" "$HERE/c/c1.c" "$HERE/c/host.c"
+gcc -O2 -w -o "$BUILD/c2" "$GET/cseed/c2.c" "$GET/cseed/host.c"
 gfortran -O2 -J "$BUILD" -o "$BUILD/count" "$HERE/tools/count.f90"

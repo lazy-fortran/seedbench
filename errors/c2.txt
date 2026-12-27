@@ -57,7 +57,7 @@ int main()
    {ACCESS}
    show(a[n + 3]);
  }
-@excluded index_heap no heap in this version of C1
+@excluded index_heap no heap in this version of C2
 @index component r.a
  struct record { int before; {T} a[10]; int behind[100]; };
  struct record r;
