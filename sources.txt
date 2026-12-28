@@ -7,6 +7,7 @@ fortseed git https://github.com/lazy-fortran/fortseed 26e8f61a768097996fe94612ad
 cseed git https://github.com/lazy-fortran/cseed 3699301937d566105ef5451ed13ee62d3fe1a8bd MIT
 goseed git https://github.com/lazy-fortran/goseed 6d7b6b2d2538abd7dab018d2a1801026d7664f7f MIT
 rustseed git https://github.com/lazy-fortran/rustseed c05b9074a92f86fe636d890d7425bb018db2559f MIT
+pyseed git https://github.com/lazy-fortran/pyseed c2557a34ba92e0e9c8ff4fef84f8313310b5051a MIT
 adaseed git https://github.com/lazy-fortran/adaseed a5cb4162da0b63a97a24641985691880ece2075f MIT
 stage0 git https://github.com/oriansj/stage0-posix 643598041bf7639883874fe2cdc9d9693c9b03d5 GPL-3.0-or-later
 live-bootstrap git https://github.com/fosslinux/live-bootstrap 390b0f2633f1fbcf0da8120fae580df6ab81e178 MIT
