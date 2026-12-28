@@ -22,7 +22,7 @@ small compilers | c2 | C subset | c | cseed/c2.c
 small compilers | g2 | Go subset | c | goseed/g2.go
 small compilers | r2 | Rust subset | c | rustseed/r2.rs
 small compilers | ad2 | Ada subset | ada | adaseed/ad2.adb
-small compilers | py2 | Python subset | hash | pyseed/py2.py
+small compilers | py2 | Python subset | hash | ../../python/py2.py
 small compilers | c4 | C subset | c | c4/c4.c
 small compilers | M2-Planet | C subset | c | stage0/M2-Planet/cc*.c stage0/M2-Planet/cc*.h
 C compilers without optimisation | ffc, C part | Fortran (F1) | fortran | fortfront/src/buffers.f90 fortfront/src/names.f90 ffc/src/ir.f90 ffc/src/ir_text.f90 ffc/src/a2_output.f90 ffc/src/ir_writer.f90 ffc/src/data_image.f90 ffc/src/ir_to_a2.f90 ffc/src/c/*.f90

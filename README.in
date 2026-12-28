@@ -80,7 +80,8 @@ Fil-C are downloaded. All downloads go to `build/`, with address, hash and licen
 
 | Folder | Content |
 |---|---|
-| `fortran` | the small compiler `fort1`, the base of a shorter F1. The others come from [cseed](https://github.com/lazy-fortran/cseed), [goseed](https://github.com/lazy-fortran/goseed), [rustseed](https://github.com/lazy-fortran/rustseed), [adaseed](https://github.com/lazy-fortran/adaseed) and [pyseed](https://github.com/lazy-fortran/pyseed) |
+| `fortran` | the small compiler `fort1`, the base of a shorter F1. The others come from [cseed](https://github.com/lazy-fortran/cseed), [goseed](https://github.com/lazy-fortran/goseed), [rustseed](https://github.com/lazy-fortran/rustseed) and [adaseed](https://github.com/lazy-fortran/adaseed) |
+| `python` | the small compiler `py2` in Python, for the comparison |
 | `speed` | five programs in six languages, building and measuring |
 | `errors` | templates of the planted errors |
 | `lines` | list of the counted sources |
