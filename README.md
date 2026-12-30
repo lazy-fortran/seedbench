@@ -159,7 +159,7 @@ speed/run.sh 5          # speed with 5 rounds
 ```
 
 Needed: x86-64 Linux with `gcc`, `gfortran`, `clang`, `rustc`, `go`, `zig`, `python3`, `perf`, `git`, `curl`, `make`, `patchelf`. Optional: `flang`, `lfortran`, `tcc`. GNAT, GNATprove and
-Fil-C are downloaded. All downloads go to `build/`, with address, hash and licence in [sources.txt](sources.txt). This repository contains none of them.
+Fil-C are downloaded. All downloads go to `build/`, with address, hash and licence in [sources.txt](sources.txt). F1 was measured as it was part of FortOS in December 2026, which is no longer public, so this part cannot be repeated from outside. This repository contains none of them.
 
 | Folder | Content |
 |---|---|
