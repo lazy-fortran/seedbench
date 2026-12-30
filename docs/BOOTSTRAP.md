@@ -24,7 +24,7 @@ come from the linked pages, read in December 2026. A dash means that we have not
 | Python | C, Python | [a compiler for C11](https://docs.python.org/3/using/configure.html) | through a C compiler |
 | Ruby | C, Ruby | [a C compiler](https://github.com/ruby/ruby/blob/master/doc/contributing/building_ruby.md). rustc only for YJIT | through a C compiler |
 | Lua | C | [a compiler for ISO C](https://www.lua.org/manual/5.4/readme.html) | through a C compiler |
-| FortOS, ffc | Fortran | [107 bytes](https://github.com/lazy-fortran/fortos/blob/main/design/CHAIN.md), under Linux with a starter of 463 bytes that offers it reading and writing | the same: seed, A1, A2, F0, F1, ffc |
+| FortOS, ffc | Fortran | [107 bytes](https://github.com/lazy-fortran/fortseed), under Linux with a starter of 463 bytes that offers it reading and writing | the same: seed, A1, A2, F0, F1, ffc |
 
 ## C or C++
 
@@ -35,4 +35,4 @@ come from the linked pages, read in December 2026. A dash means that we have not
 | itself, without a complete other path | Ada, Haskell, Free Pascal |
 
 A chain without C++ reaches GCC up to version 4.7, which is written in C and translates C++. All later C++ follows from it. ffc translates GCC 4.0.4, and
-FortOS has gone on from there to [GCC 15](https://github.com/lazy-fortran/fortos/blob/main/ROADMAP.md), so the languages of the second row follow without C++ code of our own.
+FortOS has gone on from there to GCC 15, so the languages of the second row follow without C++ code of our own.

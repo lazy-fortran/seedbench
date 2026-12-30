@@ -1,6 +1,6 @@
 # seedbench
 
-Measured comparison of ways to a small, safe system that builds itself from a few bytes. [FortOS](https://github.com/lazy-fortran/fortos), an operating
+Measured comparison of ways to a small, safe system that builds itself from a few bytes. FortOS, an operating
 system, and [ffc](https://github.com/lazy-fortran/ffc), a compiler for Fortran and C, take the way through Fortran: 107 bytes of machine code → the
 assemblers A1 and A2 → F0, a small Fortran compiler in assembly → F1, a compiler for a larger subset, written in Fortran → ffc and the kernel. [fortseed](https://github.com/lazy-fortran/fortseed) and
 its sister repositories do the same for C, Go, Rust, Python and Ada. seedbench compares these ways in length, speed and safety, also with established compilers, and publishes where each loses.
